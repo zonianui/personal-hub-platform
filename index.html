@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3b6ef5">
+  <meta name="description" content="个人常用平台：AI资讯、喝水打卡、百科学习">
+  <meta name="format-detection" content="telephone=no">
+  <title>个人常用平台</title>
+
+  <!-- Web App Manifest：Android/Chrome 与 PWA 安装 -->
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- iOS 主屏幕 App 模式 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="个人平台">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+  <!-- iPhone 启动画面：按设备像素尺寸匹配 -->
+  <link rel="apple-touch-startup-image" href="./splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/splash-1290x2796.png" media="(device-width: 932px) and (device-height: 430px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- 固定左侧导航：窄屏时变为固定底部导航 -->
+    <aside class="sidebar" aria-label="功能导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">个</div>
+        <div class="brand-text">
+          <strong>个人平台</strong>
+          <span>长期常用入口</span>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist" aria-label="模块切换">
+        <button class="nav-item is-active" type="button" role="tab" aria-selected="true" data-module="news">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v15a3 3 0 0 0 3 3"/><path d="M11.5 8.5h5M11.5 12h5M11.5 15.5h3"/></svg>
+          </span>
+          <span class="nav-label">AI资讯</span>
+          <span class="nav-desc">实时动态与要点</span>
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-module="water">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2.8s6.5 6.4 6.5 11a6.5 6.5 0 1 1-13 0c0-4.6 6.5-11 6.5-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg>
+          </span>
+          <span class="nav-label">喝水打卡</span>
+          <span class="nav-desc">记录、状态与提醒</span>
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-module="wiki">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 7h7M8 11h7M8 15h4"/></svg>
+          </span>
+          <span class="nav-label">百科学习</span>
+          <span class="nav-desc">艺术与游戏设计</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="today-chip" id="todayDate">—</div>
+        <div class="privacy-note">数据仅保存在本机浏览器</div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-heading">
+          <h1 id="pageTitle">AI资讯</h1>
+          <p id="pageSubtitle">来自 AI HOT 的实时精选</p>
+        </div>
+        <div class="topbar-actions" id="topbarActions"></div>
+      </header>
+
+      <div class="content">
+
+        <!-- ============ AI 资讯 ============ -->
+        <section class="view is-active" id="view-news" data-view="news" aria-label="AI资讯">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>实时资讯</h2>
+                <p class="muted">标题、时间、关键词与一句话关键信息；关键词由标题和摘要自动提取。</p>
+              </div>
+              <div class="segmented" role="group" aria-label="资讯时间范围">
+                <button type="button" class="seg-btn is-active" data-window="24h">近 24 小时</button>
+                <button type="button" class="seg-btn" data-window="7d">近 7 天</button>
+              </div>
+            </div>
+            <div class="news-status" id="newsStatus" aria-live="polite"></div>
+            <div class="news-list" id="newsList"></div>
+            <div class="news-attribution">
+              资讯由 <a href="https://aihot.news" target="_blank" rel="noopener noreferrer">AI HOT</a> 提供 · 原文版权归各来源所有 · 点击标题可查看 AI HOT 页面
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 喝水打卡 ============ -->
+        <section class="view" id="view-water" data-view="water" aria-label="喝水打卡" hidden>
+          <div class="water-grid">
+            <div class="panel water-main">
+              <div class="panel-head">
+                <div>
+                  <h2>今日饮水</h2>
+                  <p class="muted" id="waterDateLabel">—</p>
+                </div>
+                <span class="status-badge" id="waterBadge">未开始</span>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-ring" id="progressRing" role="img" aria-label="今日饮水进度">
+                  <div class="progress-ring-inner">
+                    <strong id="waterAmount">0</strong>
+                    <span id="waterGoalText">/ 2000 ml</span>
+                  </div>
+                </div>
+                <div class="progress-side">
+                  <div class="stat-row"><span>今日进度</span><strong id="waterPercent">0%</strong></div>
+                  <div class="stat-row"><span>还需补充</span><strong id="waterRemaining">2000 ml</strong></div>
+                  <div class="stat-row"><span>连续达标</span><strong id="waterStreak">0 天</strong></div>
+                  <div class="stat-row"><span>今日记录</span><strong id="waterCount">0 次</strong></div>
+                </div>
+              </div>
+
+              <div class="quick-add">
+                <div class="section-label">快捷记录</div>
+                <div class="chip-row" id="quickAddRow">
+                  <button type="button" class="chip" data-ml="150">+150 ml<small>小杯</small></button>
+                  <button type="button" class="chip" data-ml="250">+250 ml<small>标准杯</small></button>
+                  <button type="button" class="chip" data-ml="350">+350 ml<small>瓶装</small></button>
+                  <button type="button" class="chip" data-ml="500">+500 ml<small>大杯</small></button>
+                </div>
+                <div class="custom-row">
+                  <label for="customMl">自定义</label>
+                  <input id="customMl" type="number" min="1" max="3000" step="10" value="300" inputmode="numeric">
+                  <span>ml</span>
+                  <button type="button" class="btn btn-primary" id="addCustomBtn">添加记录</button>
+                </div>
+              </div>
+
+              <div class="records-block">
+                <div class="block-head">
+                  <h3>今日记录</h3>
+                  <button type="button" class="btn btn-text" id="undoBtn">撤销上一条</button>
+                </div>
+                <ul class="record-list" id="recordList"></ul>
+              </div>
+            </div>
+
+            <div class="water-side">
+              <div class="panel">
+                <div class="panel-head compact">
+                  <div><h2>提醒设置</h2><p class="muted">页面保持打开时生效</p></div>
+                </div>
+                <div class="form-stack">
+                  <label class="switch-row">
+                    <span>开启喝水提醒</span>
+                    <input type="checkbox" id="remindEnabled">
+                  </label>
+                  <label class="field-row" for="remindInterval">
+                    <span>提醒间隔</span>
+                    <select id="remindInterval">
+                      <option value="30">每 30 分钟</option>
+                      <option value="60" selected>每 60 分钟</option>
+                      <option value="90">每 90 分钟</option>
+                      <option value="120">每 120 分钟</option>
+                    </select>
+                  </label>
+                  <div class="field-row">
+                    <span>提醒时段</span>
+                    <div class="time-range">
+                      <input type="time" id="remindStart" value="09:00" aria-label="开始时间">
+                      <span>—</span>
+                      <input type="time" id="remindEnd" value="21:00" aria-label="结束时间">
+                    </div>
+                  </div>
+                  <div class="reminder-note" id="reminderNext">下次提醒：未开启</div>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-ghost" id="testRemindBtn">测试提醒</button>
+                    <button type="button" class="btn btn-ghost" id="saveRemindBtn">保存设置</button>
+                  </div>
+                  <p class="hint">开启后浏览器会请求通知权限；即使拒绝，页面内也会显示提示。关闭页面后提醒暂停。</p>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head compact">
+                  <div><h2>目标与历史</h2><p class="muted">近 14 天达标情况</p></div>
+                </div>
+                <div class="goal-row">
+                  <label for="goalInput">每日目标</label>
+                  <input id="goalInput" type="number" min="200" max="10000" step="100" value="2000">
+                  <span>ml</span>
+                  <button type="button" class="btn btn-ghost" id="saveGoalBtn">保存</button>
+                </div>
+                <div class="history-bars" id="historyBars"></div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-text" id="exportBtn">导出数据</button>
+                  <button type="button" class="btn btn-text" id="importBtn">导入数据</button>
+                  <input type="file" id="importFile" accept="application/json,.json" hidden>
+                  <button type="button" class="btn btn-text danger" id="clearTodayBtn">清空今日</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 百科学习 ============ -->
+        <section class="view" id="view-wiki" data-view="wiki" aria-label="百科学习" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>专业术语速览</h2>
+                <p class="muted">聚焦艺术、美术与游戏设计；每条包含简明解释与学习示例。</p>
+              </div>
+              <button type="button" class="btn btn-ghost" id="randomTermBtn">随机学一个</button>
+            </div>
+
+            <div class="wiki-toolbar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <input type="search" id="wikiSearch" placeholder="搜索术语、解释或示例" aria-label="搜索术语">
+              </div>
+              <div class="segmented" id="wikiFilters" role="group" aria-label="术语分类">
+                <button type="button" class="seg-btn is-active" data-category="全部">全部</button>
+                <button type="button" class="seg-btn" data-category="艺术">艺术</button>
+                <button type="button" class="seg-btn" data-category="美术">美术</button>
+                <button type="button" class="seg-btn" data-category="游戏设计">游戏设计</button>
+              </div>
+              <label class="check-filter">
+                <input type="checkbox" id="wikiFavOnly">
+                <span>只看收藏</span>
+              </label>
+            </div>
+
+            <div class="wiki-progress" id="wikiProgress" aria-live="polite"></div>
+            <div class="term-grid" id="termGrid"></div>
+            <div class="empty-state" id="wikiEmpty" hidden>没有匹配的术语，试试其他关键词或分类。</div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 页内提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/terms.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/news.js"></script>
+  <script src="js/water.js"></script>
+  <script src="js/wiki.js"></script>
+</body>
+</html>
