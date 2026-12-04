@@ -80,6 +80,122 @@
     toastTimer = setTimeout(function () { box.hidden = true; }, 3000);
   };
 
+  /* 导航配置：按功能类别分组。
+     新增模块步骤：①在此 groups 中添加一项 ②在 js/ 中注册模块 ③在 index.html 添加对应 view。
+     分组标签与图标集中于此，侧边栏由 renderNav() 自动生成，无需改动 HTML 结构。 */
+  App.navGroups = [
+    {
+      id: 'info',
+      label: '资讯中心',
+      items: [{
+        id: 'news',
+        label: 'AI资讯',
+        desc: '实时动态与要点',
+        icon: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v15a3 3 0 0 0 3 3"/><path d="M11.5 8.5h5M11.5 12h5M11.5 15.5h3"/>'
+      }]
+    },
+    {
+      id: 'health',
+      label: '健康管理',
+      items: [{
+        id: 'water',
+        label: '喝水打卡',
+        desc: '记录、状态与提醒',
+        icon: '<path d="M12 2.8s6.5 6.4 6.5 11a6.5 6.5 0 1 1-13 0c0-4.6 6.5-11 6.5-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>'
+      }]
+    },
+    {
+      id: 'learn',
+      label: '知识学习',
+      items: [{
+        id: 'wiki',
+        label: '百科学习',
+        desc: '艺术与游戏设计',
+        icon: '<path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 7h7M8 11h7M8 15h4"/>'
+      }]
+    },
+    {
+      id: 'ideas',
+      label: '灵感记录',
+      items: [{
+        id: 'ideas',
+        label: '每日灵感',
+        desc: '随手记录与管理想法',
+        icon: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8.9.9 1.6h5.2c.1-.7.4-1.2.9-1.6A6 6 0 0 0 12 3Z"/>'
+      }]
+    }
+  ];
+
+  function renderNav() {
+    var nav = document.getElementById('nav');
+    if (!nav) return;
+    nav.textContent = '';
+    App.navGroups.forEach(function (group) {
+      var section = App.utils.el('div', 'nav-group');
+      section.setAttribute('role', 'presentation');
+      section.appendChild(App.utils.el('div', 'nav-group-label', group.label));
+      group.items.forEach(function (item) {
+        var btn = App.utils.el('button', 'nav-item');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', 'false');
+        btn.setAttribute('data-module', item.id);
+        var icon = App.utils.el('span', 'nav-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.innerHTML = item.icon;
+        icon.appendChild(svg);
+        btn.appendChild(icon);
+        btn.appendChild(App.utils.el('span', 'nav-label', item.label));
+        btn.appendChild(App.utils.el('span', 'nav-desc', item.desc));
+        section.appendChild(btn);
+      });
+      nav.appendChild(section);
+    });
+  }
+
+  function openDrawer() {
+    document.body.classList.add('drawer-open');
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar) sidebar.classList.add('is-open');
+    var scrim = document.getElementById('drawerScrim');
+    if (scrim) scrim.hidden = false;
+    var menuBtn = document.getElementById('menuBtn');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+    var closeBtn = document.getElementById('drawerClose');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeDrawer(restoreFocus) {
+    document.body.classList.remove('drawer-open');
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar) sidebar.classList.remove('is-open');
+    var scrim = document.getElementById('drawerScrim');
+    if (scrim) scrim.hidden = true;
+    var menuBtn = document.getElementById('menuBtn');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && menuBtn) menuBtn.focus();
+  }
+
+  function setupDrawer() {
+    var menuBtn = document.getElementById('menuBtn');
+    var scrim = document.getElementById('drawerScrim');
+    var closeBtn = document.getElementById('drawerClose');
+    if (menuBtn) menuBtn.addEventListener('click', openDrawer);
+    if (scrim) scrim.addEventListener('click', function () { closeDrawer(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeDrawer(true); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && document.body.classList.contains('drawer-open')) {
+        closeDrawer(true);
+      }
+    });
+    // 视口放大到桌面宽度时，抽屉状态自动复位，避免残留遮罩
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 820 && document.body.classList.contains('drawer-open')) closeDrawer();
+    });
+  }
+
   App.modules = {};
   App.registerModule = function (id, module) { App.modules[id] = module; };
 
@@ -112,6 +228,7 @@
     }
 
     App.storage.set('lastModule', id);
+    closeDrawer();
     if (typeof module.onShow === 'function') {
       try { module.onShow(); } catch (e) { console.error('模块显示失败:', id, e); }
     }
@@ -135,6 +252,9 @@
     setupAppMode();
     var today = document.getElementById('todayDate');
     if (today) today.textContent = App.utils.formatDateCN();
+
+    renderNav();
+    setupDrawer();
 
     document.querySelectorAll('.nav-item').forEach(function (btn) {
       btn.addEventListener('click', function () { App.switchModule(btn.getAttribute('data-module')); });

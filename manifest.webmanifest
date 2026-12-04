@@ -1,7 +1,7 @@
 {
   "name": "个人常用平台",
   "short_name": "个人平台",
-  "description": "AI资讯、喝水打卡、百科学习",
+  "description": "AI资讯、喝水打卡、百科学习、每日灵感",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./index.html",

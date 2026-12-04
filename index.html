@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#3b6ef5">
-  <meta name="description" content="个人常用平台：AI资讯、喝水打卡、百科学习">
+  <meta name="description" content="个人常用平台：AI资讯、喝水打卡、百科学习、每日灵感">
   <meta name="format-detection" content="telephone=no">
   <title>个人常用平台</title>
 
@@ -34,39 +34,23 @@
 <body>
   <div class="app-shell">
 
-    <!-- 固定左侧导航：窄屏时变为固定底部导航 -->
-    <aside class="sidebar" aria-label="功能导航">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">个</div>
-        <div class="brand-text">
-          <strong>个人平台</strong>
-          <span>长期常用入口</span>
+    <!-- 侧边栏：桌面端固定左侧；窄屏为抽屉，按功能类别分组显示 -->
+    <aside class="sidebar" id="sidebar" aria-label="功能导航">
+      <div class="sidebar-head">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">个</div>
+          <div class="brand-text">
+            <strong>个人平台</strong>
+            <span>长期常用入口</span>
+          </div>
         </div>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭导航菜单">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
       </div>
 
-      <nav class="nav" role="tablist" aria-label="模块切换">
-        <button class="nav-item is-active" type="button" role="tab" aria-selected="true" data-module="news">
-          <span class="nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v15a3 3 0 0 0 3 3"/><path d="M11.5 8.5h5M11.5 12h5M11.5 15.5h3"/></svg>
-          </span>
-          <span class="nav-label">AI资讯</span>
-          <span class="nav-desc">实时动态与要点</span>
-        </button>
-        <button class="nav-item" type="button" role="tab" aria-selected="false" data-module="water">
-          <span class="nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 2.8s6.5 6.4 6.5 11a6.5 6.5 0 1 1-13 0c0-4.6 6.5-11 6.5-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg>
-          </span>
-          <span class="nav-label">喝水打卡</span>
-          <span class="nav-desc">记录、状态与提醒</span>
-        </button>
-        <button class="nav-item" type="button" role="tab" aria-selected="false" data-module="wiki">
-          <span class="nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 7h7M8 11h7M8 15h4"/></svg>
-          </span>
-          <span class="nav-label">百科学习</span>
-          <span class="nav-desc">艺术与游戏设计</span>
-        </button>
-      </nav>
+      <!-- 导航由 js/core.js 依据 App.navGroups 生成，便于后续新增模块 -->
+      <nav class="nav" id="nav" role="tablist" aria-label="模块切换"></nav>
 
       <div class="sidebar-foot">
         <div class="today-chip" id="todayDate">—</div>
@@ -74,9 +58,15 @@
       </div>
     </aside>
 
+    <!-- 抽屉遮罩：仅窄屏显示 -->
+    <div class="drawer-scrim" id="drawerScrim" hidden></div>
+
     <!-- 主内容区 -->
     <main class="main">
       <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <div class="topbar-heading">
           <h1 id="pageTitle">AI资讯</h1>
           <p id="pageSubtitle">来自 AI HOT 的实时精选</p>
@@ -251,6 +241,46 @@
           </div>
         </section>
 
+        <!-- ============ 每日灵感 ============ -->
+        <section class="view" id="view-ideas" data-view="ideas" aria-label="每日灵感" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>写下此刻的想法</h2>
+                <p class="muted">临时灵感、待验证的点子，都可以先记下来。</p>
+              </div>
+              <span class="idea-counter" id="ideaCounter">0 / 2000</span>
+            </div>
+            <textarea class="idea-input" id="ideaInput" rows="4" maxlength="2000"
+              placeholder="例如：把喝水记录做成周历视图，方便回顾整月习惯…" aria-label="灵感内容"></textarea>
+            <div class="idea-compose-foot">
+              <span class="hint">Ctrl / ⌘ + Enter 快速保存 · 内容仅保存在本机浏览器</span>
+              <button type="button" class="btn btn-primary" id="ideaAddBtn">保存灵感</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>灵感清单</h2>
+                <p class="muted" id="ideaSummary">共 0 条灵感</p>
+              </div>
+            </div>
+            <div class="idea-toolbar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <input type="search" id="ideaSearch" placeholder="搜索灵感内容" aria-label="搜索灵感">
+              </div>
+            </div>
+            <div class="idea-list" id="ideaList"></div>
+            <div class="empty-state" id="ideaEmpty" hidden>
+              <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8.9.9 1.6h5.2c.1-.7.4-1.2.9-1.6A6 6 0 0 0 12 3Z"/></svg>
+              <strong id="ideaEmptyTitle">还没有灵感</strong>
+              <p id="ideaEmptyHint">在上方写下第一个想法吧。</p>
+            </div>
+          </div>
+        </section>
+
       </div>
     </main>
   </div>
@@ -263,5 +293,6 @@
   <script src="js/news.js"></script>
   <script src="js/water.js"></script>
   <script src="js/wiki.js"></script>
+  <script src="js/ideas.js"></script>
 </body>
 </html>

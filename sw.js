@@ -1,7 +1,7 @@
 /* 个人常用平台 Service Worker：应用外壳预缓存 + 静态资源缓存优先 + 资讯接口网络优先 */
 'use strict';
 
-var CACHE = 'personal-platform-v1.1';
+var CACHE = 'personal-platform-v1.3';
 var SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ var SHELL = [
   './js/news.js',
   './js/water.js',
   './js/wiki.js',
+  './js/ideas.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
