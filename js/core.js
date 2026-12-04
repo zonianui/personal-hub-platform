@@ -155,30 +155,9 @@
     });
   }
 
-  // iOS Safari 会在抽屉遮罩覆盖视口时重新采样工具栏色，遮罩移除后不会自动回退。
-  // 移除并重建全部 theme-color meta 可强制浏览器重新应用，且必须保留 media 属性，
-  // 否则浅色/深色两套主题色会退化成单一值，导致系统深色模式下顶部与页面不一致。
-  function reapplyThemeColor() {
-    var metas = document.querySelectorAll('meta[name="theme-color"]');
-    if (!metas.length) return;
-    var parent = metas[0].parentNode;
-    var specs = [];
-    Array.prototype.forEach.call(metas, function (meta) {
-      specs.push({
-        content: meta.getAttribute('content') || '#f5f7fb',
-        media: meta.getAttribute('media') || ''
-      });
-      if (meta.parentNode) meta.parentNode.removeChild(meta);
-    });
-    void document.body.offsetHeight; // 强制重排，确保浏览器感知 DOM 变化
-    specs.forEach(function (spec) {
-      var fresh = document.createElement('meta');
-      fresh.setAttribute('name', 'theme-color');
-      fresh.setAttribute('content', spec.content);
-      if (spec.media) fresh.setAttribute('media', spec.media);
-      parent.appendChild(fresh);
-    });
-  }
+  // 主题色 meta 保持静态：iOS Safari 只在页面加载时可靠解析带 media 的 theme-color，
+  // 动态增删重建会让它取错浅色/深色分支，造成切换模块后顶部与页面色差。
+  // 抽屉遮罩已在 CSS 中用 --safe-top 避开状态栏并降低浓度，无需 JS 重设主题色。
 
   function openDrawer() {
     document.body.classList.add('drawer-open');
@@ -200,7 +179,6 @@
     if (scrim) scrim.hidden = true;
     var menuBtn = document.getElementById('menuBtn');
     if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-    reapplyThemeColor();
     if (restoreFocus && menuBtn) menuBtn.focus();
   }
 
@@ -284,11 +262,6 @@
     var standalone = window.navigator.standalone === true ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (standalone) document.documentElement.classList.add('is-standalone');
-
-    // 从后退缓存恢复页面时重新应用主题色，避免工具栏颜色残留
-    window.addEventListener('pageshow', function (e) {
-      if (e.persisted) reapplyThemeColor();
-    });
 
     // Service Worker 仅在 http/https 下可用；file:// 直接打开时静默跳过
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
