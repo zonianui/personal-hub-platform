@@ -1,7 +1,7 @@
 /* ============ 基础变量 ============ */
 :root {
   color-scheme: light dark;
-  --bg: #f5f7fb;
+  --bg: #ffffff;
   --surface: #ffffff;
   --surface-soft: #f8fafc;
   --text: #1f2937;
@@ -24,7 +24,7 @@
   --danger-soft: #fff0f0;
   --danger-border: #f2cccc;
   --dots: #c3ccd9;
-  --track: var(--track);
+  --track: #e9eef6;
   --seg-hover: #eef2f8;
   --chip-hover: #e2ebff;
   --chip-small: #7d97da;
