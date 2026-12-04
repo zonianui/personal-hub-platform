@@ -1,5 +1,6 @@
 /* ============ 基础变量 ============ */
 :root {
+  color-scheme: light;
   --bg: #f5f7fb;
   --surface: #ffffff;
   --surface-soft: #f8fafc;

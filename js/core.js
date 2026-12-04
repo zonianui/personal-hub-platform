@@ -155,6 +155,21 @@
     });
   }
 
+  // iOS Safari 会在抽屉深色遮罩覆盖视口时重新采样工具栏色，遮罩移除后不会自动回退。
+  // 移除并重建 meta 可强制浏览器重新应用主题色，保证顶部状态栏与底部页面同色。
+  function reapplyThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta || !meta.parentNode) return;
+    var parent = meta.parentNode;
+    var color = meta.getAttribute('content') || '#f5f7fb';
+    parent.removeChild(meta);
+    void document.body.offsetHeight; // 强制重排，确保浏览器感知 DOM 变化
+    var fresh = document.createElement('meta');
+    fresh.setAttribute('name', 'theme-color');
+    fresh.setAttribute('content', color);
+    parent.appendChild(fresh);
+  }
+
   function openDrawer() {
     document.body.classList.add('drawer-open');
     var sidebar = document.getElementById('sidebar');
@@ -175,6 +190,7 @@
     if (scrim) scrim.hidden = true;
     var menuBtn = document.getElementById('menuBtn');
     if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+    reapplyThemeColor();
     if (restoreFocus && menuBtn) menuBtn.focus();
   }
 
@@ -246,6 +262,8 @@
 
     App.storage.set('lastModule', id);
     closeDrawer();
+    // 切换模块后回到顶部：避免停留在滚动位置时 Safari 工具栏折叠造成视觉色差
+    window.scrollTo(0, 0);
     if (typeof module.onShow === 'function') {
       try { module.onShow(); } catch (e) { console.error('模块显示失败:', id, e); }
     }
@@ -256,6 +274,11 @@
     var standalone = window.navigator.standalone === true ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (standalone) document.documentElement.classList.add('is-standalone');
+
+    // 从后退缓存恢复页面时重新应用主题色，避免工具栏颜色残留
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) reapplyThemeColor();
+    });
 
     // Service Worker 仅在 http/https 下可用；file:// 直接打开时静默跳过
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

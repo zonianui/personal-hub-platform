@@ -1,7 +1,7 @@
 /* 个人常用平台 Service Worker：网络优先（更新即时生效）+ 缓存兜底（离线可用） */
 'use strict';
 
-var CACHE = 'personal-platform-v1.4';
+var CACHE = 'personal-platform-v1.7';
 var SHELL = [
   './',
   './index.html',
