@@ -10,7 +10,7 @@
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#f5f7fb",
-  "theme_color": "#3b6ef5",
+  "theme_color": "#f5f7fb",
   "categories": ["productivity", "lifestyle"],
   "icons": [
     {

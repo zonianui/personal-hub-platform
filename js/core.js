@@ -196,6 +196,23 @@
     });
   }
 
+  // iOS Safari 会忽略 viewport 的 user-scalable=no（可访问性策略），
+  // 这里用 WebKit 手势事件 + 多指触摸 + 双击间隔三重拦截，保持 App 化体验。
+  function setupZoomLock() {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+      document.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    var lastTap = 0;
+    document.addEventListener('touchend', function (e) {
+      var now = Date.now();
+      if (now - lastTap < 350) e.preventDefault();
+      lastTap = now;
+    }, { passive: false });
+  }
+
   App.modules = {};
   App.registerModule = function (id, module) { App.modules[id] = module; };
 
@@ -250,6 +267,7 @@
 
   function init() {
     setupAppMode();
+    setupZoomLock();
     var today = document.getElementById('todayDate');
     if (today) today.textContent = App.utils.formatDateCN();
 

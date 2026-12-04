@@ -28,7 +28,7 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 html, body { margin: 0; padding: 0; }
 body { -webkit-tap-highlight-color: transparent; }
 
@@ -482,7 +482,8 @@ select { min-width: 130px; }
 
   /* iOS 聚焦输入框不自动放大：字号至少 16px */
   input, select, textarea { font-size: 16px; }
-  body { overscroll-behavior-y: none; }
+  /* 保留双向滚动，禁用浏览器捏合缩放；双击缩放在 core.js 中拦截 */
+  html, body { touch-action: pan-x pan-y; overscroll-behavior-y: none; }
   .seg-btn { min-height: 44px; padding: 8px 14px; touch-action: manipulation; }
   .btn { min-height: 44px; padding: 10px 16px; touch-action: manipulation; }
   .chip { min-height: 48px; padding: 10px 16px; touch-action: manipulation; }
