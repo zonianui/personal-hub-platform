@@ -155,19 +155,29 @@
     });
   }
 
-  // iOS Safari 会在抽屉深色遮罩覆盖视口时重新采样工具栏色，遮罩移除后不会自动回退。
-  // 移除并重建 meta 可强制浏览器重新应用主题色，保证顶部状态栏与底部页面同色。
+  // iOS Safari 会在抽屉遮罩覆盖视口时重新采样工具栏色，遮罩移除后不会自动回退。
+  // 移除并重建全部 theme-color meta 可强制浏览器重新应用，且必须保留 media 属性，
+  // 否则浅色/深色两套主题色会退化成单一值，导致系统深色模式下顶部与页面不一致。
   function reapplyThemeColor() {
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta || !meta.parentNode) return;
-    var parent = meta.parentNode;
-    var color = meta.getAttribute('content') || '#f5f7fb';
-    parent.removeChild(meta);
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    if (!metas.length) return;
+    var parent = metas[0].parentNode;
+    var specs = [];
+    Array.prototype.forEach.call(metas, function (meta) {
+      specs.push({
+        content: meta.getAttribute('content') || '#f5f7fb',
+        media: meta.getAttribute('media') || ''
+      });
+      if (meta.parentNode) meta.parentNode.removeChild(meta);
+    });
     void document.body.offsetHeight; // 强制重排，确保浏览器感知 DOM 变化
-    var fresh = document.createElement('meta');
-    fresh.setAttribute('name', 'theme-color');
-    fresh.setAttribute('content', color);
-    parent.appendChild(fresh);
+    specs.forEach(function (spec) {
+      var fresh = document.createElement('meta');
+      fresh.setAttribute('name', 'theme-color');
+      fresh.setAttribute('content', spec.content);
+      if (spec.media) fresh.setAttribute('media', spec.media);
+      parent.appendChild(fresh);
+    });
   }
 
   function openDrawer() {

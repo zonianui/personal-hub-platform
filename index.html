@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <!-- 与页面背景一致：Safari 15+ 状态栏、Android 状态栏及过度滚动区域使用同色 -->
-  <meta name="theme-color" content="#f5f7fb">
-  <meta name="color-scheme" content="light">
+  <!-- 主题色跟随系统外观：Safari 工具栏、Android 状态栏与页面背景自动取同色 -->
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="个人常用平台：AI资讯、喝水打卡、百科学习、每日灵感">
   <meta name="format-detection" content="telephone=no">
   <title>个人常用平台</title>
@@ -13,7 +14,7 @@
   <!-- Web App Manifest：Android/Chrome 与 PWA 安装 -->
   <link rel="manifest" href="./manifest.webmanifest">
 
-  <!-- iOS 主屏幕 App 模式 -->
+  <!-- iOS 主屏幕 App 模式：default 让状态栏跟随系统外观（浅色白底黑字 / 深色深底白字），与网页主题一致 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="个人平台">
