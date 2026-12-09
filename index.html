@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- 允许缩放：遵循 HIG 无障碍规范，移除 user-scalable=no / maximum-scale -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- 主题色跟随系统外观：Safari 工具栏、Android 状态栏与页面背景自动取同色 -->
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)">
@@ -11,10 +12,9 @@
   <meta name="format-detection" content="telephone=no">
   <title>个人常用平台</title>
 
-  <!-- Web App Manifest：Android/Chrome 与 PWA 安装 -->
   <link rel="manifest" href="./manifest.webmanifest">
 
-  <!-- iOS 主屏幕 App 模式：default 让状态栏跟随系统外观（浅色白底黑字 / 深色深底白字），与网页主题一致 -->
+  <!-- iOS 主屏幕 App 模式：default 让状态栏跟随系统外观，与网页主题一致 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="个人平台">
@@ -30,14 +30,14 @@
   <link rel="apple-touch-startup-image" href="./splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="./splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="./splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="./splash/splash-1290x2796.png" media="(device-width: 932px) and (device-height: 430px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
 
+  <link rel="stylesheet" href="./apple-tokens.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-shell">
 
-    <!-- 侧边栏：桌面端固定左侧；窄屏为抽屉，按功能类别分组显示 -->
+    <!-- 宽屏侧边栏：≥820px 固定左侧；导航由 core.js 依据 App.navGroups 生成 -->
     <aside class="sidebar" id="sidebar" aria-label="功能导航">
       <div class="sidebar-head">
         <div class="brand">
@@ -47,31 +47,19 @@
             <span>长期常用入口</span>
           </div>
         </div>
-        <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭导航菜单">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
       </div>
-
-      <!-- 导航由 js/core.js 依据 App.navGroups 生成，便于后续新增模块 -->
-      <nav class="nav" id="nav" role="tablist" aria-label="模块切换"></nav>
-
+      <nav class="side-nav" id="nav" role="tablist" aria-label="模块切换"></nav>
       <div class="sidebar-foot">
         <div class="today-chip" id="todayDate">—</div>
         <div class="privacy-note">数据仅保存在本机浏览器</div>
       </div>
     </aside>
 
-    <!-- 抽屉遮罩：仅窄屏显示 -->
-    <div class="drawer-scrim" id="drawerScrim" hidden></div>
-
     <!-- 主内容区 -->
     <main class="main">
       <header class="topbar">
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-controls="sidebar" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
         <div class="topbar-heading">
-          <h1 id="pageTitle">AI资讯</h1>
+          <h1 id="pageTitle" class="large-title squircle">AI资讯</h1>
           <p id="pageSubtitle">来自 AI HOT 的实时精选</p>
         </div>
         <div class="topbar-actions" id="topbarActions"></div>
@@ -158,9 +146,9 @@
                   <div><h2>提醒设置</h2><p class="muted">页面保持打开时生效</p></div>
                 </div>
                 <div class="form-stack">
-                  <label class="switch-row">
+                  <label class="switch-row" for="remindEnabled">
                     <span>开启喝水提醒</span>
-                    <input type="checkbox" id="remindEnabled">
+                    <input type="checkbox" id="remindEnabled" role="switch">
                   </label>
                   <label class="field-row" for="remindInterval">
                     <span>提醒间隔</span>
@@ -286,9 +274,11 @@
 
       </div>
     </main>
+
+    <!-- 底部 Tab Bar：窄屏显示，由 core.js 依据 App.navGroups 生成 -->
+    <nav class="tab-bar" id="tabBar" aria-label="主导航"></nav>
   </div>
 
-  <!-- 页内提示 -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data/terms.js"></script>

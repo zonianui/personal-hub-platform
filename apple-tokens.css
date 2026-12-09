@@ -1,0 +1,135 @@
+/* apple-tokens.css — 项目专用精简设计令牌
+   来源：apple-design-skill 的 assets/apple-tokens.css（HIG 2026，Liquid Glass 时代），
+   按本项目实际用到的部分裁剪，采用 @media(prefers-color-scheme) 方案以兼容所有 iOS Safari。
+   背景色沿用真机已验证的状态栏同色值：浅 #ffffff / 深 #0e1420，避免顶部色差。 */
+
+:root {
+  color-scheme: light dark;
+  --font-text: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+
+  /* Dynamic Type「大」字号表：1pt = 1px，rem 便于系统字体缩放 */
+  --text-large-title: 2.125rem; --large-title-leading: 2.5625rem;
+  --text-title2: 1.375rem;  --title2-leading: 1.75rem;
+  --text-title3: 1.25rem;   --title3-leading: 1.5625rem;
+  --text-headline: 1.0625rem; --headline-leading: 1.375rem;
+  --text-body: 1.0625rem;   --body-leading: 1.375rem;
+  --text-callout: 1rem;     --callout-leading: 1.3125rem;
+  --text-subhead: 0.9375rem; --subhead-leading: 1.25rem;
+  --text-footnote: 0.8125rem; --footnote-leading: 1.125rem;
+  --text-caption: 0.75rem;  --caption-leading: 1rem;
+
+  /* 语义色（浅色） */
+  --label: #1c1c1e;
+  --secondary-label: rgba(60, 60, 67, .82);
+  --tertiary-label: rgba(60, 60, 67, .60);
+  --placeholder: rgba(60, 60, 67, .56);
+  --background: #ffffff;              /* 与浅色状态栏一致（已验证） */
+  --grouped-background: #f2f2f7;
+  --surface: #ffffff;
+  --surface-soft: #f2f2f7;
+  --separator: rgba(60, 60, 67, .18);
+  --fill: rgba(120, 120, 128, .12);
+  --fill-hover: rgba(120, 120, 128, .20);
+
+  --tint: #0088ff;                    /* iOS 26+ 系统蓝 */
+  --tint-text: #1a66e6;               /* 作为小字时的高对比蓝 */
+  --tint-fill: #0a6fe0;               /* 承载白字的实心按钮 */
+  --on-tint: #ffffff;
+  --tint-soft: rgba(0, 136, 255, .10);
+  --green: #34c759;
+  --orange: #ff8d28;
+  --red: #ff383c;
+  --destructive: #d91228;
+
+  /* 圆角（连续圆角：支持 corner-shape 时用超椭圆近似） */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-capsule: 999px;
+  --squircle-k: 1.38;
+  --squircle-scale: 1.24;
+
+  /* 间距 4px 刻度 */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 40px;
+
+  --target-min: 44px;
+  --readable-width: 46rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --ease-spring: linear(0, .094, .284, .483, .653, .783, .875, .934, .971, .991, 1.001, 1.005, 1.006, 1.006, 1.004, 1.003, 1.002, 1.001, 1, 1, 1);
+  --duration-quick: 200ms;
+  --focus-ring: 3px solid var(--tint-text);
+
+  /* 底部 Tab Bar 玻璃（功能层，唯一使用 backdrop-filter 处） */
+  --glass-bg: rgba(250, 250, 252, .78);
+  --glass-blur: blur(20px) saturate(180%);
+  --glass-shadow: 0 -1px 0 rgba(0, 0, 0, .06), 0 -8px 24px rgba(0, 0, 0, .06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --label: #ffffff;
+    --secondary-label: rgba(235, 235, 245, .72);
+    --tertiary-label: rgba(235, 235, 245, .56);
+    --placeholder: rgba(235, 235, 245, .52);
+    --background: #0e1420;             /* 与深色状态栏一致（已验证） */
+    --grouped-background: #0e1420;
+    --surface: #1c2433;
+    --surface-soft: #263043;
+    --separator: rgba(84, 84, 88, .55);
+    --fill: rgba(120, 120, 128, .28);
+    --fill-hover: rgba(120, 120, 128, .40);
+
+    --tint: #0091ff;
+    --tint-text: #3aa5ff;
+    --tint-fill: #0a84ff;
+    --tint-soft: rgba(10, 132, 255, .16);
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --destructive: #ff6961;
+
+    --glass-bg: rgba(28, 28, 30, .72);
+    --glass-shadow: 0 -1px 0 rgba(255, 255, 255, .06), 0 -8px 24px rgba(0, 0, 0, .4);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --secondary-label: rgba(60, 60, 67, .92);
+    --tint-text: #165fd9;
+    --tint-fill: #0f55cc;
+    --separator: rgba(60, 60, 67, .5);
+  }
+}
+
+/* 连续圆角渐进增强；不支持的浏览器用普通 border-radius（尺寸已按 Apple 等效值） */
+@supports (corner-shape: superellipse(2)) {
+  .squircle {
+    border-radius: calc(var(--r, var(--radius-lg)) * var(--squircle-scale));
+    corner-shape: superellipse(var(--squircle-k));
+  }
+}
+
+:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--label);
+  font-family: var(--font-text);
+  font-size: var(--text-body);
+  line-height: var(--body-leading);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: var(--tint-text); text-decoration: none; }
+::placeholder { color: var(--placeholder); opacity: 1; }
+::selection { background: var(--tint-soft); }

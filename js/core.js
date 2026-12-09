@@ -67,6 +67,13 @@
       if (cls) node.className = cls;
       if (text !== undefined && text !== null) node.textContent = String(text);
       return node;
+    },
+    icon: function (path) {
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = path;
+      return svg;
     }
   };
 
@@ -82,7 +89,7 @@
 
   /* 导航配置：按功能类别分组。
      新增模块步骤：①在此 groups 中添加一项 ②在 js/ 中注册模块 ③在 index.html 添加对应 view。
-     分组标签与图标集中于此，侧边栏由 renderNav() 自动生成，无需改动 HTML 结构。 */
+     侧边栏（宽屏）按分组展示，底部 Tab Bar（窄屏）取全部 items 平铺，均由本配置自动生成。 */
   App.navGroups = [
     {
       id: 'info',
@@ -90,6 +97,7 @@
       items: [{
         id: 'news',
         label: 'AI资讯',
+        short: '资讯',
         desc: '实时动态与要点',
         icon: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v15a3 3 0 0 0 3 3"/><path d="M11.5 8.5h5M11.5 12h5M11.5 15.5h3"/>'
       }]
@@ -100,6 +108,7 @@
       items: [{
         id: 'water',
         label: '喝水打卡',
+        short: '喝水',
         desc: '记录、状态与提醒',
         icon: '<path d="M12 2.8s6.5 6.4 6.5 11a6.5 6.5 0 1 1-13 0c0-4.6 6.5-11 6.5-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>'
       }]
@@ -110,6 +119,7 @@
       items: [{
         id: 'wiki',
         label: '百科学习',
+        short: '百科',
         desc: '艺术与游戏设计',
         icon: '<path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 7h7M8 11h7M8 15h4"/>'
       }]
@@ -120,13 +130,36 @@
       items: [{
         id: 'ideas',
         label: '每日灵感',
+        short: '灵感',
         desc: '随手记录与管理想法',
         icon: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8.9.9 1.6h5.2c.1-.7.4-1.2.9-1.6A6 6 0 0 0 12 3Z"/>'
       }]
     }
   ];
 
-  function renderNav() {
+  function allItems() {
+    var list = [];
+    App.navGroups.forEach(function (group) {
+      group.items.forEach(function (item) { list.push(item); });
+    });
+    return list;
+  }
+
+  function makeNavButton(item, className) {
+    var btn = App.utils.el('button', className);
+    btn.type = 'button';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', 'false');
+    btn.setAttribute('data-module', item.id);
+    var icon = App.utils.el('span', 'nav-icon');
+    icon.appendChild(App.utils.icon(item.icon));
+    btn.appendChild(icon);
+    btn.appendChild(App.utils.el('span', 'nav-label', item.label));
+    return btn;
+  }
+
+  // 宽屏侧边栏：按分组渲染
+  function renderSidebar() {
     var nav = document.getElementById('nav');
     if (!nav) return;
     nav.textContent = '';
@@ -135,19 +168,7 @@
       section.setAttribute('role', 'presentation');
       section.appendChild(App.utils.el('div', 'nav-group-label', group.label));
       group.items.forEach(function (item) {
-        var btn = App.utils.el('button', 'nav-item');
-        btn.type = 'button';
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', 'false');
-        btn.setAttribute('data-module', item.id);
-        var icon = App.utils.el('span', 'nav-icon');
-        icon.setAttribute('aria-hidden', 'true');
-        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.innerHTML = item.icon;
-        icon.appendChild(svg);
-        btn.appendChild(icon);
-        btn.appendChild(App.utils.el('span', 'nav-label', item.label));
+        var btn = makeNavButton(item, 'nav-item');
         btn.appendChild(App.utils.el('span', 'nav-desc', item.desc));
         section.appendChild(btn);
       });
@@ -155,66 +176,16 @@
     });
   }
 
-  // 主题色 meta 保持静态：iOS Safari 只在页面加载时可靠解析带 media 的 theme-color，
-  // 动态增删重建会让它取错浅色/深色分支，造成切换模块后顶部与页面色差。
-  // 抽屉遮罩已在 CSS 中用 --safe-top 避开状态栏并降低浓度，无需 JS 重设主题色。
-
-  function openDrawer() {
-    document.body.classList.add('drawer-open');
-    var sidebar = document.getElementById('sidebar');
-    if (sidebar) sidebar.classList.add('is-open');
-    var scrim = document.getElementById('drawerScrim');
-    if (scrim) scrim.hidden = false;
-    var menuBtn = document.getElementById('menuBtn');
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
-    var closeBtn = document.getElementById('drawerClose');
-    if (closeBtn) closeBtn.focus();
-  }
-
-  function closeDrawer(restoreFocus) {
-    document.body.classList.remove('drawer-open');
-    var sidebar = document.getElementById('sidebar');
-    if (sidebar) sidebar.classList.remove('is-open');
-    var scrim = document.getElementById('drawerScrim');
-    if (scrim) scrim.hidden = true;
-    var menuBtn = document.getElementById('menuBtn');
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && menuBtn) menuBtn.focus();
-  }
-
-  function setupDrawer() {
-    var menuBtn = document.getElementById('menuBtn');
-    var scrim = document.getElementById('drawerScrim');
-    var closeBtn = document.getElementById('drawerClose');
-    if (menuBtn) menuBtn.addEventListener('click', openDrawer);
-    if (scrim) scrim.addEventListener('click', function () { closeDrawer(true); });
-    if (closeBtn) closeBtn.addEventListener('click', function () { closeDrawer(true); });
-    document.addEventListener('keydown', function (e) {
-      if ((e.key === 'Escape' || e.key === 'Esc') && document.body.classList.contains('drawer-open')) {
-        closeDrawer(true);
-      }
+  // 窄屏底部 Tab Bar：平铺全部模块
+  function renderTabBar() {
+    var bar = document.getElementById('tabBar');
+    if (!bar) return;
+    bar.textContent = '';
+    allItems().forEach(function (item) {
+      var btn = makeNavButton(item, 'tab-item');
+      btn.appendChild(App.utils.el('span', 'tab-label', item.short || item.label));
+      bar.appendChild(btn);
     });
-    // 视口放大到桌面宽度时，抽屉状态自动复位，避免残留遮罩
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 820 && document.body.classList.contains('drawer-open')) closeDrawer();
-    });
-  }
-
-  // iOS Safari 会忽略 viewport 的 user-scalable=no（可访问性策略），
-  // 这里用 WebKit 手势事件 + 多指触摸 + 双击间隔三重拦截，保持 App 化体验。
-  function setupZoomLock() {
-    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
-      document.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
-    });
-    document.addEventListener('touchmove', function (e) {
-      if (e.touches && e.touches.length > 1) e.preventDefault();
-    }, { passive: false });
-    var lastTap = 0;
-    document.addEventListener('touchend', function (e) {
-      var now = Date.now();
-      if (now - lastTap < 350) e.preventDefault();
-      lastTap = now;
-    }, { passive: false });
   }
 
   App.modules = {};
@@ -224,7 +195,8 @@
     var module = App.modules[id];
     if (!module) return;
 
-    document.querySelectorAll('.nav-item').forEach(function (btn) {
+    // 同步两处导航的选中态
+    document.querySelectorAll('.nav-item, .tab-item').forEach(function (btn) {
       var active = btn.getAttribute('data-module') === id;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -249,8 +221,7 @@
     }
 
     App.storage.set('lastModule', id);
-    closeDrawer();
-    // 切换模块后回到顶部：避免停留在滚动位置时 Safari 工具栏折叠造成视觉色差
+    // 切换模块后回到顶部，避免停留在滚动位置造成视觉跳变
     window.scrollTo(0, 0);
     if (typeof module.onShow === 'function') {
       try { module.onShow(); } catch (e) { console.error('模块显示失败:', id, e); }
@@ -263,7 +234,6 @@
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (standalone) document.documentElement.classList.add('is-standalone');
 
-    // Service Worker 仅在 http/https 下可用；file:// 直接打开时静默跳过
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () { /* 离线能力不可用时不影响页面 */ });
@@ -271,18 +241,20 @@
     }
   }
 
+  function bindNav() {
+    document.querySelectorAll('.nav-item, .tab-item').forEach(function (btn) {
+      btn.addEventListener('click', function () { App.switchModule(btn.getAttribute('data-module')); });
+    });
+  }
+
   function init() {
     setupAppMode();
-    setupZoomLock();
     var today = document.getElementById('todayDate');
     if (today) today.textContent = App.utils.formatDateCN();
 
-    renderNav();
-    setupDrawer();
-
-    document.querySelectorAll('.nav-item').forEach(function (btn) {
-      btn.addEventListener('click', function () { App.switchModule(btn.getAttribute('data-module')); });
-    });
+    renderSidebar();
+    renderTabBar();
+    bindNav();
 
     Object.keys(App.modules).forEach(function (id) {
       var m = App.modules[id];
