@@ -154,7 +154,11 @@
     var icon = App.utils.el('span', 'nav-icon');
     icon.appendChild(App.utils.icon(item.icon));
     btn.appendChild(icon);
-    btn.appendChild(App.utils.el('span', 'nav-label', item.label));
+
+    var isTab = className === 'tab-item';
+    var labelText = isTab ? (item.short || item.label) : item.label;
+    var labelClass = isTab ? 'tab-label' : 'nav-label';
+    btn.appendChild(App.utils.el('span', labelClass, labelText));
     return btn;
   }
 
@@ -183,7 +187,6 @@
     bar.textContent = '';
     allItems().forEach(function (item) {
       var btn = makeNavButton(item, 'tab-item');
-      btn.appendChild(App.utils.el('span', 'tab-label', item.short || item.label));
       bar.appendChild(btn);
     });
   }
