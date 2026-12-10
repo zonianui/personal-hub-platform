@@ -15,6 +15,111 @@
   var dom = {};
   var timer = null;
 
+  /* 手绘水杯：10 挡水位，水流落点与云朵泡沫贴合当前水面 */
+  var WAVE_A = 'M-60 12 Q-42 3 -24 13 Q-6 22 12 11 Q30 1 48 12 Q66 22 84 11 Q102 2 120 13 Q138 23 156 12 Q174 3 192 12 V250 H-60 Z';
+  var WAVE_C = 'M-60 14 Q-44 5 -28 15 Q-12 24 4 13 Q20 3 36 14 Q52 24 68 12 Q84 2 100 15 Q116 25 132 13 Q148 4 164 14 Q180 24 196 13 V250 H-60 Z';
+  var CUP = {
+    colors: ['#2f9bff', '#87ccff', '#2676e8'],
+    outline: 'M50 58 C56 108 60 160 70 196 C74 210 92 216 110 216 C128 216 146 210 150 196 C160 160 164 108 170 58',
+    clip: 'M50 58 H170 C164 108 160 160 150 196 C146 210 128 216 110 216 C92 216 74 210 70 196 C60 160 56 108 50 58 Z',
+    extras: ['M70 88 C73 116 75 140 78 160'],
+    wave: WAVE_A, seed: 3, disp: 2.1
+  };
+  var WATER_BOTTOM = 214;
+  var WATER_TOP = 62;
+  var WAVE_OFFSET = 11;
+  var FOAM_CENTER = 98;
+  var pourTimer = null;
+
+  function cupLevel(total) { return Math.max(0, Math.min(10, total / S.goal * 10)); }
+  function levelY(lv) { return WATER_BOTTOM - (WATER_BOTTOM - WATER_TOP) * (lv / 10); }
+
+  function cupSvg(lv) {
+    var c = CUP.colors;
+    var surfaceY = Math.min(210, Math.max(72, levelY(lv) + WAVE_OFFSET));
+    var dy = surfaceY - FOAM_CENTER;
+    var bottom = surfaceY - 4;
+    var tops = [4, 6, 4, 7, 5];
+    var xs = [104, 108, 112, 116, 120];
+    var wobs = [3, -3, 2, -2, 3];
+    var colors = [c[0], c[1], c[2], c[0], c[1]];
+    var widths = [2, 1.6, 1.9, 1.5, 1.7];
+    var streams = xs.map(function (x, i) {
+      var t = tops[i], mid = (t + bottom) / 2, wob = wobs[i];
+      var pathD = 'M' + x + ' ' + t + ' C' + (x + wob) + ' ' + mid + ' ' + (x - wob) + ' ' + (mid + 14) + ' ' + x + ' ' + bottom;
+      return '<path class="stream s' + (i + 1) + '" d="' + pathD + '" fill="none" stroke="' + colors[i] + '" stroke-width="' + widths[i] + '" stroke-linecap="round"/>';
+    }).join('');
+    var extras = CUP.extras.map(function (line) { return '<path class="extra-line" d="' + line + '"/>'; }).join('');
+    var y = levelY(lv).toFixed(1);
+    return '<svg class="cup-svg" viewBox="0 0 220 240" aria-hidden="true">' +
+      '<defs>' +
+        '<clipPath id="cupClip"><path d="' + CUP.clip + '"/></clipPath>' +
+        '<linearGradient id="cupGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + c[1] + '"/><stop offset="100%" stop-color="' + c[2] + '"/>' +
+        '</linearGradient>' +
+        '<filter id="cupHand" x="-12%" y="-12%" width="124%" height="124%">' +
+          '<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="' + CUP.seed + '" result="noise"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="noise" scale="' + CUP.disp + '" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter>' +
+      '</defs>' +
+      '<ellipse class="cup-ground" cx="110" cy="228" rx="50" ry="6"/>' +
+      '<g clip-path="url(#cupClip)">' +
+        '<g class="water-layer" transform="translate(0, ' + y + ')">' +
+          '<g class="wave-back"><g class="wave-bob">' +
+            '<path d="' + CUP.wave + '" fill="' + c[0] + '" opacity=".55"/>' +
+          '</g></g>' +
+          '<g class="wave-front"><g class="wave-bob">' +
+            '<path d="' + WAVE_C + '" fill="url(#cupGrad)"/>' +
+            '<ellipse class="ripple" cx="110" cy="12" rx="38" ry="5" stroke="' + c[1] + '"/>' +
+            '<ellipse class="ripple r2" cx="110" cy="12" rx="38" ry="5" stroke="' + c[1] + '"/>' +
+          '</g></g>' +
+          '<circle class="bubble" cx="88" cy="62" r="3.4"/>' +
+          '<circle class="bubble b2" cx="136" cy="112" r="2.8"/>' +
+          '<circle class="bubble b3" cx="106" cy="168" r="4"/>' +
+        '</g>' +
+      '</g>' +
+      '<g class="ink-lines" filter="url(#cupHand)">' +
+        '<path class="cup-body" d="' + CUP.outline + '"/>' +
+        '<ellipse class="cup-rim" cx="110" cy="58" rx="60" ry="12"/>' +
+        extras +
+      '</g>' +
+      '<g class="pour-group" filter="url(#cupHand)">' +
+        streams +
+        '<g class="impact" transform="translate(0, ' + dy.toFixed(1) + ')">' +
+          '<g class="foam">' +
+            '<path d="M92 104 C86 104 84 98 89 95 C88 88 97 85 101 91 C104 83 116 83 119 91 C126 86 133 92 129 98 C134 103 128 109 121 106 C116 112 104 111 100 106 C96 108 91 107 92 104 Z" fill="' + c[1] + '" stroke="' + c[2] + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<circle cx="101" cy="99" r="2.4" fill="#fff" opacity=".8"/>' +
+            '<circle cx="113" cy="96" r="1.8" fill="#fff" opacity=".75"/>' +
+            '<circle cx="122" cy="101" r="2" fill="#fff" opacity=".7"/>' +
+            '<circle cx="108" cy="104" r="1.5" fill="#fff" opacity=".7"/>' +
+          '</g>' +
+          '<circle class="pdrop d1" cx="88" cy="98" r="2.8" fill="' + c[0] + '" style="--dx:-15px;--dy:-11px"/>' +
+          '<circle class="pdrop d2" cx="90" cy="108" r="2" fill="' + c[1] + '" style="--dx:-13px;--dy:6px"/>' +
+          '<circle class="pdrop d3" cx="134" cy="98" r="3" fill="' + c[0] + '" style="--dx:15px;--dy:-11px"/>' +
+          '<circle class="pdrop d4" cx="132" cy="110" r="2.1" fill="' + c[2] + '" style="--dx:12px;--dy:6px"/>' +
+          '<circle class="pdrop d5" cx="110" cy="86" r="2.3" fill="' + c[1] + '" style="--dx:4px;--dy:-15px"/>' +
+          '<circle class="pdrop d6" cx="140" cy="104" r="1.9" fill="' + c[0] + '" style="--dx:18px;--dy:2px"/>' +
+        '</g>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function renderCup(total, pct) {
+    var lv = cupLevel(total);
+    dom.cupStage.innerHTML = cupSvg(lv);
+    dom.cupStage.setAttribute('aria-label', '今日饮水 ' + total + ' 毫升，目标 ' + S.goal + ' 毫升，完成 ' + pct + '%');
+    dom.cupLevel.textContent = '第 ' + Math.round(lv) + ' 挡 / 共 10 挡';
+  }
+
+  function playPour() {
+    if (!dom.cupStage) return;
+    dom.cupStage.classList.remove('is-pouring');
+    void dom.cupStage.offsetWidth;
+    dom.cupStage.classList.add('is-pouring');
+    clearTimeout(pourTimer);
+    pourTimer = setTimeout(function () { dom.cupStage.classList.remove('is-pouring'); }, 1250);
+  }
+
   function todayKey() { return App.utils.localDateKey(); }
   function todayRecords() { return S.records[todayKey()] || []; }
   function sum(list) { return list.reduce(function (a, r) { return a + (Number(r.ml) || 0); }, 0); }
@@ -41,6 +146,7 @@
     S.records[key].push({ ts: Date.now(), ml: amount });
     saveRecords();
     render();
+    playPour();
     App.toast('已记录 ' + amount + ' ml');
   }
 
@@ -72,9 +178,7 @@
   function renderProgress() {
     var total = todayTotal();
     var pct = Math.min(100, Math.round(total / S.goal * 100));
-    dom.ring.style.setProperty('--pct', pct);
-    dom.ring.classList.toggle('is-done', total >= S.goal);
-    dom.ring.setAttribute('aria-label', '今日饮水 ' + total + ' 毫升，目标 ' + S.goal + ' 毫升，完成 ' + pct + '%');
+    renderCup(total, pct);
     dom.amount.textContent = total;
     dom.goalText.textContent = '/ ' + S.goal + ' ml';
     dom.percent.textContent = pct + '%';
@@ -259,7 +363,8 @@
   }
 
   function init() {
-    dom.ring = document.getElementById('progressRing');
+    dom.cupStage = document.getElementById('cupStage');
+    dom.cupLevel = document.getElementById('cupLevelText');
     dom.amount = document.getElementById('waterAmount');
     dom.goalText = document.getElementById('waterGoalText');
     dom.percent = document.getElementById('waterPercent');

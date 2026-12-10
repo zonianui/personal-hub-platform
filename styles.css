@@ -171,19 +171,67 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .water-side { display: grid; gap: 16px; }
 .water-main { margin-bottom: 0; }
 .progress-wrap { display: flex; align-items: center; gap: 28px; padding: 6px 0 20px; flex-wrap: wrap; }
-.progress-ring {
-  --pct: 0; width: 158px; height: 158px; flex: 0 0 158px; border-radius: 50%;
-  background: conic-gradient(var(--tint) calc(var(--pct) * 1%), var(--surface-soft) 0);
-  display: grid; place-items: center; transition: background .35s ease;
+/* 手绘水杯进度：SVG 由 water.js 注入，10 挡水位 */
+.cup-block { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; }
+.cup-stage { width: 220px; height: 224px; display: grid; place-items: center; }
+.cup-stage svg { width: 210px; height: 220px; overflow: visible; display: block; }
+.cup-readout { text-align: center; margin-top: -2px; }
+.cup-readout strong { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cup-readout span { font-size: var(--text-footnote); color: var(--tertiary-label); margin-left: 6px; }
+.cup-level { margin-top: 3px; font-size: var(--text-caption); color: var(--tertiary-label); }
+
+/* 手绘线条与循环水面 */
+.ink-lines path, .ink-lines ellipse { fill: none; stroke: var(--label); stroke-linecap: round; stroke-linejoin: round; }
+.cup-body, .cup-rim { stroke-width: 4.2; }
+.extra-line { stroke-width: 2.4; opacity: .72; }
+.cup-ground { fill: var(--label); opacity: .10; }
+.water-layer, .wave-front, .wave-back, .wave-bob { will-change: transform; }
+.wave-front { animation: waveDrift 2.8s linear infinite; }
+.wave-back { animation: waveDriftBack 3.7s linear infinite; }
+.wave-bob { animation: waveBob 2.3s ease-in-out infinite; }
+.wave-back .wave-bob { animation-duration: 3.05s; animation-delay: -1.1s; }
+@keyframes waveDrift { from { transform: translateX(-40px); } to { transform: translateX(0); } }
+@keyframes waveDriftBack { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+@keyframes waveBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.ripple { fill: none; stroke-width: 1.8; transform-box: fill-box; transform-origin: center; animation: rippleOut 2.9s ease-out infinite; }
+.ripple.r2 { animation-delay: -1.45s; }
+@keyframes rippleOut { 0% { transform: scale(.45); opacity: .5; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+.bubble { fill: #fff; opacity: .5; animation: bubbleFloat 3.4s ease-in-out infinite; }
+.bubble.b2 { animation-delay: -1.2s; opacity: .35; }
+.bubble.b3 { animation-delay: -2.2s; opacity: .42; }
+@keyframes bubbleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* 注水：多条细线水流 + 贴合水面的云朵泡沫 + 飞溅水滴 */
+.pour-group { opacity: 0; pointer-events: none; }
+.cup-stage.is-pouring .pour-group { animation: pourShow 1180ms ease-in-out both; }
+.stream { transform-box: fill-box; transform-origin: 50% 0%; }
+.cup-stage.is-pouring .stream { animation: streamFlow 1180ms ease-in-out both, streamSway 620ms ease-in-out infinite alternate; }
+.cup-stage.is-pouring .stream.s2 { animation-delay: 40ms, -180ms; }
+.cup-stage.is-pouring .stream.s3 { animation-delay: 80ms, -340ms; }
+.cup-stage.is-pouring .stream.s4 { animation-delay: 120ms, -90ms; }
+.cup-stage.is-pouring .stream.s5 { animation-delay: 160ms, -250ms; }
+.foam { transform-box: fill-box; transform-origin: 50% 100%; }
+.cup-stage.is-pouring .foam { animation: foamPop 1180ms ease-out both; }
+.pdrop { opacity: 0; }
+.cup-stage.is-pouring .pdrop { animation: dropSplash 900ms ease-out both; }
+.cup-stage.is-pouring .pdrop.d2 { animation-delay: 80ms; }
+.cup-stage.is-pouring .pdrop.d3 { animation-delay: 150ms; }
+.cup-stage.is-pouring .pdrop.d4 { animation-delay: 40ms; }
+.cup-stage.is-pouring .pdrop.d5 { animation-delay: 200ms; }
+.cup-stage.is-pouring .pdrop.d6 { animation-delay: 110ms; }
+@keyframes pourShow { 0% { opacity: 0; } 10%, 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes streamFlow { 0%, 9% { transform: scaleY(.02); opacity: 0; } 20%, 80% { transform: scaleY(1); opacity: 1; } 94%, 100% { transform: scaleY(.06); opacity: 0; } }
+@keyframes streamSway { from { translate: -1px 0; } to { translate: 1px 0; } }
+@keyframes foamPop { 0%, 16% { opacity: 0; transform: scale(.45) translateY(3px); } 34% { opacity: .95; transform: scale(1.08) translateY(-2px); } 52% { transform: scale(.96) translateY(0); } 74% { opacity: .85; transform: scale(1.03); } 100% { opacity: 0; transform: scale(1.18) translateY(5px); } }
+@keyframes dropSplash {
+  0% { opacity: 0; transform: translate(0, 6px) scale(.5); }
+  24% { opacity: 1; transform: translate(var(--dx, 0), var(--dy, -8px)) scale(1); }
+  60% { opacity: .9; transform: translate(calc(var(--dx, 0) * 1.35), calc(var(--dy, -8px) + 10px)) scale(.9); }
+  100% { opacity: 0; transform: translate(calc(var(--dx, 0) * 1.5), calc(var(--dy, -8px) + 22px)) scale(.55); }
 }
-.progress-ring.is-done { background: conic-gradient(var(--green) 100%, var(--surface-soft) 0); }
-.progress-ring-inner {
-  width: 128px; height: 128px; border-radius: 50%; background: var(--surface);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: inset 0 0 0 1px var(--separator);
-}
-.progress-ring-inner strong { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.progress-ring-inner span { font-size: var(--text-footnote); color: var(--tertiary-label); }
+.cup-stage.is-pouring .wave-front { animation-duration: .95s; }
+.cup-stage.is-pouring .wave-back { animation-duration: 1.25s; }
+.cup-stage.is-pouring .wave-bob { animation-duration: .8s; }
 .progress-side { flex: 1 1 210px; display: grid; gap: 8px; }
 .stat-row { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-subhead); padding-bottom: 8px; border-bottom: 1px solid var(--separator); }
 .stat-row:last-child { border-bottom: 0; }
@@ -342,6 +390,8 @@ select { min-width: 130px; }
   .panel-head { flex-direction: column; align-items: stretch; }
   .segmented { align-self: flex-start; }
   .progress-wrap { gap: 18px; justify-content: center; }
+  .cup-stage { width: 190px; height: 195px; }
+  .cup-stage svg { width: 185px; height: 195px; }
   .progress-side { flex-basis: 100%; }
   .water-side { grid-template-columns: 1fr; }
   .term-grid { grid-template-columns: 1fr; }
@@ -356,4 +406,11 @@ select { min-width: 130px; }
 }
 @media (prefers-contrast: more) {
   .tab-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); border-top: 1px solid var(--separator); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-front, .wave-back, .wave-bob, .ripple, .bubble,
+  .cup-stage.is-pouring .pour-group, .cup-stage.is-pouring .stream,
+  .cup-stage.is-pouring .foam, .cup-stage.is-pouring .pdrop { animation: none; }
+  .cup-stage.is-pouring .pour-group, .cup-stage.is-pouring .stream,
+  .cup-stage.is-pouring .foam, .cup-stage.is-pouring .pdrop { opacity: 0; }
 }
