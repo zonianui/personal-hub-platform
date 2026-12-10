@@ -30,6 +30,7 @@
   var WAVE_OFFSET = 11;
   var FOAM_CENTER = 98;
   var pourTimer = null;
+  var celebrate = false;
 
   function cupLevel(total) { return Math.max(0, Math.min(10, total / S.goal * 10)); }
   function levelY(lv) { return WATER_BOTTOM - (WATER_BOTTOM - WATER_TOP) * (lv / 10); }
@@ -61,7 +62,13 @@
           '<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="' + CUP.seed + '" result="noise"/>' +
           '<feDisplacementMap in="SourceGraphic" in2="noise" scale="' + CUP.disp + '" xChannelSelector="R" yChannelSelector="G"/>' +
         '</filter>' +
+        '<radialGradient id="cupHalo">' +
+          '<stop offset="0%" stop-color="#34c759" stop-opacity=".75"/>' +
+          '<stop offset="60%" stop-color="#34c759" stop-opacity=".32"/>' +
+          '<stop offset="100%" stop-color="#34c759" stop-opacity="0"/>' +
+        '</radialGradient>' +
       '</defs>' +
+      '<ellipse class="cup-halo" cx="110" cy="150" rx="78" ry="98" fill="url(#cupHalo)"/>' +
       '<ellipse class="cup-ground" cx="110" cy="228" rx="50" ry="6"/>' +
       '<g clip-path="url(#cupClip)">' +
         '<g class="water-layer" transform="translate(0, ' + y + ')">' +
@@ -108,7 +115,7 @@
     var lv = cupLevel(total);
     dom.cupStage.innerHTML = cupSvg(lv);
     dom.cupStage.setAttribute('aria-label', '今日饮水 ' + total + ' 毫升，目标 ' + S.goal + ' 毫升，完成 ' + pct + '%');
-    dom.cupLevel.textContent = '第 ' + Math.round(lv) + ' 挡 / 共 10 挡';
+    dom.cupStage.classList.toggle('is-celebrating', celebrate && total >= S.goal);
   }
 
   function playPour() {
@@ -142,8 +149,10 @@
       return;
     }
     var key = todayKey();
+    var wasDone = todayTotal() >= S.goal;
     if (!S.records[key]) S.records[key] = [];
     S.records[key].push({ ts: Date.now(), ml: amount });
+    if (wasDone) celebrate = true;
     saveRecords();
     render();
     playPour();
@@ -155,6 +164,7 @@
     if (!list[index]) return;
     list.splice(index, 1);
     if (!list.length) delete S.records[todayKey()];
+    celebrate = false;
     saveRecords();
     render();
   }
@@ -352,6 +362,7 @@
             end: /^\d{2}:\d{2}$/.test(data.reminder.end) ? data.reminder.end : '21:00'
           };
         }
+        celebrate = false;
         saveRecords(); saveGoal(); saveReminder();
         render();
         App.toast('数据已导入');
@@ -364,7 +375,8 @@
 
   function init() {
     dom.cupStage = document.getElementById('cupStage');
-    dom.cupLevel = document.getElementById('cupLevelText');
+    dom.cupDrinkBtn = document.getElementById('cupDrinkBtn');
+    dom.customMl = document.getElementById('customMl');
     dom.amount = document.getElementById('waterAmount');
     dom.goalText = document.getElementById('waterGoalText');
     dom.percent = document.getElementById('waterPercent');
@@ -385,6 +397,14 @@
     document.querySelectorAll('#quickAddRow .chip').forEach(function (btn) {
       btn.addEventListener('click', function () { addRecord(btn.getAttribute('data-ml')); });
     });
+    function syncCupDrinkLabel() {
+      var value = Math.round(Number(dom.customMl.value));
+      if (!isFinite(value) || value < 1) value = 300;
+      dom.cupDrinkBtn.textContent = '喝水 +' + value + ' ml';
+    }
+    dom.customMl.addEventListener('input', syncCupDrinkLabel);
+    syncCupDrinkLabel();
+    dom.cupDrinkBtn.addEventListener('click', function () { addRecord(dom.customMl.value); });
     document.getElementById('addCustomBtn').addEventListener('click', function () {
       addRecord(document.getElementById('customMl').value);
     });
@@ -452,6 +472,7 @@
       if (!todayRecords().length) { App.toast('今天还没有记录'); return; }
       if (!window.confirm('确定清空今天的全部饮水记录？')) return;
       delete S.records[todayKey()];
+      celebrate = false;
       saveRecords();
       render();
       App.toast('今日记录已清空');

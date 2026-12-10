@@ -178,7 +178,15 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .cup-readout { text-align: center; margin-top: -2px; }
 .cup-readout strong { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .cup-readout span { font-size: var(--text-footnote); color: var(--tertiary-label); margin-left: 6px; }
-.cup-level { margin-top: 3px; font-size: var(--text-caption); color: var(--tertiary-label); }
+.cup-drink-btn {
+  margin-top: 10px; min-height: 44px; padding: 10px 28px;
+  border: 0; border-radius: var(--radius-capsule);
+  background: var(--tint-fill); color: var(--on-tint);
+  font-size: var(--text-subhead); font-weight: 600; font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(10, 111, 224, .22);
+  transition: transform var(--duration-quick) var(--ease-spring), opacity var(--duration-quick);
+}
+.cup-drink-btn:active { transform: scale(.96); opacity: .88; }
 
 /* 手绘线条与循环水面 */
 .ink-lines path, .ink-lines ellipse { fill: none; stroke: var(--label); stroke-linecap: round; stroke-linejoin: round; }
@@ -232,6 +240,21 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .cup-stage.is-pouring .wave-front { animation-duration: .95s; }
 .cup-stage.is-pouring .wave-back { animation-duration: 1.25s; }
 .cup-stage.is-pouring .wave-bob { animation-duration: .8s; }
+
+/* 达标后继续点击：杯身发光 + 轻微摇晃，持续循环（状态同时由文字徽标传达） */
+.cup-halo { opacity: 0; }
+.cup-stage.is-celebrating .cup-halo { animation: haloPulse 2.4s ease-in-out infinite; }
+.cup-stage.is-celebrating .cup-svg { animation: cupWobble 2.4s ease-in-out infinite; transform-origin: 50% 86%; }
+@keyframes haloPulse {
+  0%, 100% { opacity: .4; }
+  50% { opacity: .95; }
+}
+@keyframes cupWobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(2.2deg); }
+}
 .progress-side { flex: 1 1 210px; display: grid; gap: 8px; }
 .stat-row { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-subhead); padding-bottom: 8px; border-bottom: 1px solid var(--separator); }
 .stat-row:last-child { border-bottom: 0; }
@@ -413,4 +436,6 @@ select { min-width: 130px; }
   .cup-stage.is-pouring .foam, .cup-stage.is-pouring .pdrop { animation: none; }
   .cup-stage.is-pouring .pour-group, .cup-stage.is-pouring .stream,
   .cup-stage.is-pouring .foam, .cup-stage.is-pouring .pdrop { opacity: 0; }
+  .cup-stage.is-celebrating .cup-halo, .cup-stage.is-celebrating .cup-svg { animation: none; }
+  .cup-stage.is-celebrating .cup-halo { opacity: .7; }
 }
