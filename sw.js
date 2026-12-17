@@ -1,7 +1,7 @@
 /* 个人常用平台 Service Worker：网络优先（更新即时生效）+ 缓存兜底（离线可用） */
 'use strict';
 
-var CACHE = 'personal-platform-v3.3';
+var CACHE = 'personal-platform-v3.4';
 var SHELL = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ var SHELL = [
   './manifest.webmanifest',
   './data/terms.js',
   './js/core.js',
+  './js/theme.js',
   './js/news.js',
   './js/water.js',
   './js/wiki.js',

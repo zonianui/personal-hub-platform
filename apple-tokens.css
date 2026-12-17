@@ -4,7 +4,8 @@
    背景色沿用真机已验证的状态栏同色值：浅 #ffffff / 深 #0e1420，避免顶部色差。 */
 
 :root {
-  color-scheme: light dark;
+  /* 跟随当前生效主题（手动切换或系统偏好），避免原生控件与页面深浅不一致 */
+  color-scheme: light;
   --font-text: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 
@@ -71,32 +72,32 @@
   --glass-shadow: 0 -1px 0 rgba(0, 0, 0, .06), 0 -8px 24px rgba(0, 0, 0, .06);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --label: #ffffff;
-    --secondary-label: rgba(235, 235, 245, .72);
-    --tertiary-label: rgba(235, 235, 245, .56);
-    --placeholder: rgba(235, 235, 245, .52);
-    --background: #0e1420;             /* 与深色状态栏一致（已验证） */
-    --grouped-background: #0e1420;
-    --surface: #1c2433;
-    --surface-soft: #263043;
-    --separator: rgba(84, 84, 88, .55);
-    --fill: rgba(120, 120, 128, .28);
-    --fill-hover: rgba(120, 120, 128, .40);
+/* 深色令牌：由 data-theme="dark" 驱动，JS 在 <head> 尽早写入该属性。 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --label: #ffffff;
+  --secondary-label: rgba(235, 235, 245, .72);
+  --tertiary-label: rgba(235, 235, 245, .56);
+  --placeholder: rgba(235, 235, 245, .52);
+  --background: #0e1420;             /* 与深色状态栏一致（已验证） */
+  --grouped-background: #0e1420;
+  --surface: #1c2433;
+  --surface-soft: #263043;
+  --separator: rgba(84, 84, 88, .55);
+  --fill: rgba(120, 120, 128, .28);
+  --fill-hover: rgba(120, 120, 128, .40);
 
-    --tint: #0091ff;
-    --tint-text: #3aa5ff;
-    --tint-fill: #0a84ff;
-    --tint-soft: rgba(10, 132, 255, .16);
-    --green: #30d158;
-    --orange: #ff9f0a;
-    --red: #ff453a;
-    --destructive: #ff6961;
+  --tint: #0091ff;
+  --tint-text: #3aa5ff;
+  --tint-fill: #0a84ff;
+  --tint-soft: rgba(10, 132, 255, .16);
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --red: #ff453a;
+  --destructive: #ff6961;
 
-    --glass-bg: rgba(28, 28, 30, .72);
-    --glass-shadow: 0 -1px 0 rgba(255, 255, 255, .06), 0 -8px 24px rgba(0, 0, 0, .4);
-  }
+  --glass-bg: rgba(28, 28, 30, .72);
+  --glass-shadow: 0 -1px 0 rgba(255, 255, 255, .06), 0 -8px 24px rgba(0, 0, 0, .4);
 }
 
 @media (prefers-contrast: more) {
@@ -105,6 +106,12 @@
     --tint-text: #165fd9;
     --tint-fill: #0f55cc;
     --separator: rgba(60, 60, 67, .5);
+  }
+  :root[data-theme="dark"] {
+    --secondary-label: rgba(235, 235, 245, .92);
+    --tint-text: #6ab8ff;
+    --tint-fill: #0a84ff;
+    --separator: rgba(140, 140, 145, .7);
   }
 }
 

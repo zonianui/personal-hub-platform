@@ -33,6 +33,23 @@
 
   <link rel="stylesheet" href="./apple-tokens.css">
   <link rel="stylesheet" href="./styles.css">
+
+  <!-- 主题初始化：尽早执行，避免深浅闪烁；同步状态栏颜色与当前主题一致 -->
+  <script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('personalPlatform:v1:theme');
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved === 'light' || saved === 'dark' ? saved : (sysDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      // 直接改写两条 media meta 的 content（保留 media 属性，不新建、不删分支），
+      // 使系统无论匹配哪条，状态栏颜色都等于当前主题色
+      var color = theme === 'dark' ? '#0e1420' : '#ffffff';
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < metas.length; i++) metas[i].content = color;
+    } catch (e) { /* 存储不可用时按系统外观，不影响页面 */ }
+  })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -62,7 +79,13 @@
           <h1 id="pageTitle" class="large-title squircle">AI资讯</h1>
           <p id="pageSubtitle">来自 AI HOT 的实时精选</p>
         </div>
-        <div class="topbar-actions" id="topbarActions"></div>
+        <div class="topbar-tools">
+          <button type="button" class="theme-toggle" id="themeToggle"
+            aria-label="切换到深色模式" title="切换昼夜外观">
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
+          <div class="topbar-actions" id="topbarActions"></div>
+        </div>
       </header>
 
       <div class="content">
@@ -283,8 +306,14 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- 昼夜光带：切换时从按钮位置扫过全屏，复刻 LeiBox 光带揭示效果 -->
+  <div class="theme-sweep" id="themeSweep" aria-hidden="true">
+    <div class="sweep-band"></div>
+  </div>
+
   <script src="data/terms.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/news.js"></script>
   <script src="js/water.js"></script>
   <script src="js/wiki.js"></script>

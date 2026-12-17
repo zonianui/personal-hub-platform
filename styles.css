@@ -70,9 +70,58 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   font-weight: 700; letter-spacing: 0.012em;
 }
 .topbar-heading p { margin: 2px 0 0; color: var(--secondary-label); font-size: var(--text-footnote); }
-.topbar-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.topbar-tools { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.topbar-actions { display: flex; gap: 8px; }
 .topbar-actions:empty { display: none; }
 .content { padding: 6px 34px calc(48px + var(--safe-bottom)); max-width: 1440px; }
+
+/* 昼夜切换按钮：右上角圆形图标按钮，44px 命中区，功能层轻玻璃 */
+.theme-toggle {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: var(--target-min); height: var(--target-min);
+  border-radius: 50%; border: 1px solid var(--separator);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--label); cursor: pointer; padding: 0;
+  transition: transform 160ms var(--ease-spring), background var(--duration-quick);
+}
+.theme-toggle:hover { background: var(--fill-hover); }
+.theme-toggle:active { transform: scale(.92); }
+.theme-toggle-icon { display: grid; place-items: center; width: 22px; height: 22px; }
+.theme-toggle-icon svg {
+  width: 22px; height: 22px; fill: none; stroke: currentColor;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* 昼夜光带：从按钮位置扩散的彩色光带，切换主题时扫过全屏。
+   仅功能层动画，不进入内容层；默认 inert。 */
+.theme-sweep {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  visibility: hidden; overflow: hidden;
+}
+.theme-sweep.is-running { visibility: visible; }
+.sweep-band {
+  position: absolute; inset: 0;
+  --sweep-x: 90%; --sweep-y: 6%; --sweep-r: 0px;
+  --band-a: #378ed5; --band-b: #423a2c; --band-d: #5aeda3;
+  background:
+    radial-gradient(circle at var(--sweep-x) var(--sweep-y),
+      var(--band-d) 0%, var(--band-a) 42%, var(--band-b) 100%);
+  -webkit-clip-path: circle(0px at var(--sweep-x) var(--sweep-y));
+  clip-path: circle(0px at var(--sweep-x) var(--sweep-y));
+  opacity: 0;
+}
+.theme-sweep.is-running .sweep-band { animation: themeSweep 1180ms cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes themeSweep {
+  0%   { -webkit-clip-path: circle(0px at var(--sweep-x) var(--sweep-y)); clip-path: circle(0px at var(--sweep-x) var(--sweep-y)); opacity: 1; }
+  8%   { opacity: 1; }
+  55%  { -webkit-clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); opacity: 1; }
+  100% { -webkit-clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); opacity: 0; }
+}
+
+/* 页面向按钮轻微收拢，配合光带推进 */
+.app-shell { transform-origin: 90% 6%; transition: transform 520ms var(--ease-spring); }
+.app-shell.is-gathering { transform: scale(.978); }
 
 .view { display: none; }
 .view.is-active { display: block; animation: viewIn .24s var(--ease-spring); }
@@ -405,9 +454,13 @@ select { min-width: 130px; }
 }
 
 @media (max-width: 560px) {
-  .topbar { flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .topbar { flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-right: calc(72px + var(--safe-right)); }
   .topbar-heading { flex: 1 1 calc(100% - 60px); min-width: 0; }
   .large-title { font-size: 1.85rem; }
+  .theme-toggle {
+    position: absolute; top: calc(20px + var(--safe-top)); right: calc(20px + var(--safe-right));
+  }
+  .topbar-tools { width: 100%; }
   .topbar-actions { width: 100%; }
   .topbar-actions:empty { display: none; }
   .panel-head { flex-direction: column; align-items: stretch; }
@@ -426,6 +479,7 @@ select { min-width: 130px; }
 @media (prefers-reduced-transparency: reduce) {
   .tab-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
   .toast { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .theme-toggle { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
 }
 @media (prefers-contrast: more) {
   .tab-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); border-top: 1px solid var(--separator); }
@@ -438,4 +492,7 @@ select { min-width: 130px; }
   .cup-stage.is-pouring .foam, .cup-stage.is-pouring .pdrop { opacity: 0; }
   .cup-stage.is-celebrating .cup-halo, .cup-stage.is-celebrating .cup-svg { animation: none; }
   .cup-stage.is-celebrating .cup-halo { opacity: .7; }
+  /* 昼夜切换：Reduce Motion 下不播放光带与收拢，JS 直接提交主题 */
+  .theme-sweep.is-running .sweep-band { animation: none; }
+  .app-shell, .app-shell.is-gathering { transform: none; transition: none; }
 }
