@@ -98,12 +98,13 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .theme-sweep {
   position: fixed; inset: 0; z-index: 60; pointer-events: none;
   visibility: hidden; overflow: hidden;
+  /* v3.4.1：默认值放在父元素，子元素继承；JS 写入的值才能生效 */
+  --sweep-x: 90%; --sweep-y: 6%; --sweep-r: 0px;
+  --band-a: #378ed5; --band-b: #423a2c; --band-d: #5aeda3;
 }
 .theme-sweep.is-running { visibility: visible; }
 .sweep-band {
   position: absolute; inset: 0;
-  --sweep-x: 90%; --sweep-y: 6%; --sweep-r: 0px;
-  --band-a: #378ed5; --band-b: #423a2c; --band-d: #5aeda3;
   background:
     radial-gradient(circle at var(--sweep-x) var(--sweep-y),
       var(--band-d) 0%, var(--band-a) 42%, var(--band-b) 100%);

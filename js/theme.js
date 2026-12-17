@@ -1,6 +1,7 @@
 /* 昼夜光带切换：主题状态、按钮交互与光带揭示动画
    视觉机制复刻 LeiBox「昼夜光带切换」(liquid-glass-theme-toggle, MIT,
    Copyright (c) 2026 Bilal Abdullah Gürşen)，以原生实现保留纯静态架构。
+   v3.4.1：修复自定义属性作用域，确保光带半径与颜色实际生效。
    设计参考：https://liquidglass.onemorethink.dev/docs/sweep */
 (function () {
   'use strict';
@@ -60,6 +61,11 @@
 
     var band = sweep.querySelector('.sweep-band');
     var colors = PALETTE[next];
+    if (!band) {
+      applyTheme(next, true);
+      syncButton(btn, next);
+      return;
+    }
     var rect = btn.getBoundingClientRect();
     var x = rect.left + rect.width / 2;
     var y = rect.top + rect.height / 2;
@@ -70,12 +76,17 @@
       Math.hypot(window.innerWidth - x, window.innerHeight - y)
     ) + 8;
 
-    sweep.style.setProperty('--sweep-x', x + 'px');
-    sweep.style.setProperty('--sweep-y', y + 'px');
-    sweep.style.setProperty('--sweep-r', radius + 'px');
-    sweep.style.setProperty('--band-a', colors.a);
-    sweep.style.setProperty('--band-b', colors.b);
-    sweep.style.setProperty('--band-d', colors.d);
+    // v3.4.1：父元素与光带本身都写入，避免子元素默认值覆盖继承值。
+    function setSweepVars(el) {
+      el.style.setProperty('--sweep-x', x + 'px');
+      el.style.setProperty('--sweep-y', y + 'px');
+      el.style.setProperty('--sweep-r', radius + 'px');
+      el.style.setProperty('--band-a', colors.a);
+      el.style.setProperty('--band-b', colors.b);
+      el.style.setProperty('--band-d', colors.d);
+    }
+    setSweepVars(sweep);
+    setSweepVars(band);
 
     sweep.classList.remove('is-running');
     void sweep.offsetWidth; // 强制重排以重启动画
@@ -109,6 +120,7 @@
 
   function init() {
     var btn = document.getElementById('themeToggle');
+    var sweep = document.getElementById('themeSweep');
     if (!btn) return;
 
     var theme = currentTheme();
@@ -120,8 +132,6 @@
       var next = currentTheme() === 'dark' ? 'light' : 'dark';
       runSweep(btn, next);
     });
-
-    var sweep = document.getElementById('themeSweep');
 
     // 无手动偏好时跟随系统外观变化
     if (window.matchMedia) {
