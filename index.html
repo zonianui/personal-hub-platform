@@ -38,7 +38,11 @@
   <script>
   (function () {
     try {
-      var saved = localStorage.getItem('personalPlatform:v1:theme');
+      var raw = localStorage.getItem('personalPlatform:v1:theme');
+      var saved = null;
+      if (raw !== null) {
+        try { saved = JSON.parse(raw); } catch (e) { saved = raw; }
+      }
       var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       var theme = saved === 'light' || saved === 'dark' ? saved : (sysDark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
@@ -306,11 +310,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- 昼夜光带：切换时从按钮位置扫过全屏，复刻 LeiBox 光带揭示效果 -->
-  <div class="theme-sweep" id="themeSweep" aria-hidden="true">
-    <div class="sweep-band"></div>
-  </div>
-
+  <!-- 昼夜光带：Liquid Glass UI 官方原版 Sweep 引擎，源码见 vendor/liquid-glass/ -->
+  <script src="./assets/liquid-glass-sweep.js"></script>
   <script src="data/terms.js"></script>
   <script src="js/core.js"></script>
   <script src="js/theme.js"></script>

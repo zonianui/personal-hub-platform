@@ -1,0 +1,16 @@
+Liquid Glass UI — Sweep / theme turn
+Source: https://liquidglass.onemorethink.dev/docs/sweep
+Registry: https://liquidglass.onemorethink.dev/r/sweep.json
+Upstream: https://github.com/bilalgursen/liquid-glass
+License: MIT, Copyright (c) 2026 Bilal Abdullah Gürşen
+
+The six TypeScript files in this directory are copied verbatim from the official
+registry. Their constants, shaders and timings are intentionally unmodified.
+
+Attribution of underlying work, as stated in the official documentation:
+- Distortion Waves: Jakub Antalik, libraries.dev/waves (MIT);
+  glass-wave-model.ts and glass-wave-renderer.ts are taken whole into the kit.
+- Theme turn motion and timing: glimm "Toggle the theme", glimm.dev/demos/theme (MIT),
+  by Noman Ijaz; used in src/site/theme.ts of the upstream project with TURN and PALETTE.
+- Sweep port: Liquid Glass UI by Bilal Abdullah Gürşen (MIT).
+- LeiBox catalogue entry: https://leibox.pantoria.cn (liquid-glass-theme-toggle).

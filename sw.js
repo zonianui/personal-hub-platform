@@ -1,12 +1,13 @@
 /* 个人常用平台 Service Worker：网络优先（更新即时生效）+ 缓存兜底（离线可用） */
 'use strict';
 
-var CACHE = 'personal-platform-v3.4.1';
+var CACHE = 'personal-platform-v4.0';
 var SHELL = [
   './',
   './index.html',
   './apple-tokens.css',
   './styles.css',
+  './assets/liquid-glass-sweep.js',
   './manifest.webmanifest',
   './data/terms.js',
   './js/core.js',

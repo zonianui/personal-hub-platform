@@ -93,36 +93,8 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
 
-/* 昼夜光带：从按钮位置扩散的彩色光带，切换主题时扫过全屏。
-   仅功能层动画，不进入内容层；默认 inert。 */
-.theme-sweep {
-  position: fixed; inset: 0; z-index: 60; pointer-events: none;
-  visibility: hidden; overflow: hidden;
-  /* v3.4.1：默认值放在父元素，子元素继承；JS 写入的值才能生效 */
-  --sweep-x: 90%; --sweep-y: 6%; --sweep-r: 0px;
-  --band-a: #378ed5; --band-b: #423a2c; --band-d: #5aeda3;
-}
-.theme-sweep.is-running { visibility: visible; }
-.sweep-band {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at var(--sweep-x) var(--sweep-y),
-      var(--band-d) 0%, var(--band-a) 42%, var(--band-b) 100%);
-  -webkit-clip-path: circle(0px at var(--sweep-x) var(--sweep-y));
-  clip-path: circle(0px at var(--sweep-x) var(--sweep-y));
-  opacity: 0;
-}
-.theme-sweep.is-running .sweep-band { animation: themeSweep 1180ms cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes themeSweep {
-  0%   { -webkit-clip-path: circle(0px at var(--sweep-x) var(--sweep-y)); clip-path: circle(0px at var(--sweep-x) var(--sweep-y)); opacity: 1; }
-  8%   { opacity: 1; }
-  55%  { -webkit-clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); opacity: 1; }
-  100% { -webkit-clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); clip-path: circle(var(--sweep-r) at var(--sweep-x) var(--sweep-y)); opacity: 0; }
-}
-
-/* 页面向按钮轻微收拢，配合光带推进 */
-.app-shell { transform-origin: 90% 6%; transition: transform 520ms var(--ease-spring); }
-.app-shell.is-gathering { transform: scale(.978); }
+/* 昼夜光带由 Liquid Glass UI 官方 Sweep 引擎在首次切换时注入 SWEEP_CSS，
+   页面不重复定义简化版动画或收拢规则。 */
 
 .view { display: none; }
 .view.is-active { display: block; animation: viewIn .24s var(--ease-spring); }
@@ -493,7 +465,4 @@ select { min-width: 130px; }
   .cup-stage.is-pouring .foam, .cup-stage.is-pouring .pdrop { opacity: 0; }
   .cup-stage.is-celebrating .cup-halo, .cup-stage.is-celebrating .cup-svg { animation: none; }
   .cup-stage.is-celebrating .cup-halo { opacity: .7; }
-  /* 昼夜切换：Reduce Motion 下不播放光带与收拢，JS 直接提交主题 */
-  .theme-sweep.is-running .sweep-band { animation: none; }
-  .app-shell, .app-shell.is-gathering { transform: none; transition: none; }
 }
