@@ -3,7 +3,12 @@
    主题切换 TURN / PALETTE 与上游 src/site/theme.ts 保持一致：
    https://github.com/bilalgursen/liquid-glass/blob/main/src/site/theme.ts
    MIT, Copyright (c) 2026 Bilal Abdullah Gürşen;
-   motion from glimm "Toggle the theme" (glimm.dev/demos/theme, MIT). */
+   motion from glimm "Toggle the theme" (glimm.dev/demos/theme, MIT).
+
+   v4.1：为缺少 View Transitions API 的浏览器（iOS 17 及更早）补齐
+   document.startViewTransition 编排兼容层，使官方原版 Sweep 引擎的
+   WebGL 光带仍可完整播放；不改写官方引擎，也不自写替代动画。
+   附加 ?diag 诊断面板用于确认手机端运行环境。 */
 (function () {
   'use strict';
 
@@ -11,6 +16,16 @@
   var root = document.documentElement;
   var THEME_KEY = 'theme';
   var BAR = { light: '#ffffff', dark: '#0e1420' };
+  var diag = {
+    engine: !!window.LiquidGlassSweep,
+    vt: 'unknown',
+    webgl: false,
+    reduce: false,
+    hidden: false,
+    compat: false,
+    lastPlayed: null,
+    lastError: null
+  };
 
   // Official theme-turn numbers, verbatim from upstream src/site/theme.ts.
   var TURN = {
@@ -85,13 +100,62 @@
     finishTransitions();
   }
 
+  /**
+   * View Transitions 编排兼容层（仅浏览器不支持时安装）。
+   * 官方 Sweep 引擎只使用 ViewTransition 的 ready / finished / skipTransition
+   * 三个成员来编排「页面收拢 -> 主题切换 -> WebGL 光带扫过 -> 清理」；
+   * 本兼容层按同一时序兑现这些 Promise，光带的着色、波形、渲染与参数
+   * 仍全部由 assets/liquid-glass-sweep.js 中的官方原版引擎执行。
+   */
+  function installVtFallback() {
+    if (diag.compat) return;
+    if (typeof document.startViewTransition === 'function') {
+      diag.vt = 'native';
+      return;
+    }
+    var shim = function (update) {
+      var resolveReady, rejectReady, resolveFinished;
+      var ready = new Promise(function (res, rej) { resolveReady = res; rejectReady = rej; });
+      var finished = new Promise(function (res) { resolveFinished = res; });
+      ready.catch(function () {});
+      var vt = {
+        ready: ready,
+        finished: finished,
+        updateCallbackDone: Promise.resolve(),
+        skipTransition: function () { resolveFinished(); }
+      };
+      var fn = typeof update === 'function' ? update : (update && update.update);
+      var done = Promise.resolve().then(function () { return fn ? fn() : undefined; });
+      vt.updateCallbackDone = done;
+      done.then(function () {
+        requestAnimationFrame(function () { resolveReady(); });
+      }, function (err) {
+        rejectReady(err);
+        resolveFinished();
+      });
+      setTimeout(function () { resolveFinished(); }, 5000);
+      return vt;
+    };
+    try {
+      document.startViewTransition = shim;
+    } catch (e) {
+      Object.defineProperty(document, 'startViewTransition', {
+        configurable: true, writable: true, value: shim
+      });
+    }
+    diag.vt = 'compat';
+    diag.compat = true;
+  }
+
   // Official turnTheme() from upstream src/site/theme.ts, adapted to a plain
   // script and this site's storage key.
   function turnTheme(next, control) {
+    installVtFallback();
     var lg = window.LiquidGlassSweep;
     if (!lg || !lg.sweepPage || !lg.sweepFrom) {
       applyTheme(next, true);
       syncButton(control, next);
+      diag.lastPlayed = false;
       return;
     }
     try {
@@ -112,26 +176,88 @@
           syncButton(control, next);
         }
       });
+      diag.lastPlayed = !!played;
       if (!played) {
         applyTheme(next, true);
         syncButton(control, next);
       }
     } catch (e) {
+      diag.lastError = String(e && e.message || e);
+      diag.lastPlayed = false;
       applyTheme(next, true);
       syncButton(control, next);
     }
+  }
+
+  function collectDiag() {
+    diag.engine = !!window.LiquidGlassSweep;
+    diag.hidden = !!document.hidden;
+    diag.reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    try {
+      var c = document.createElement('canvas');
+      diag.webgl = !!(c.getContext('webgl') || c.getContext('experimental-webgl'));
+    } catch (e) { diag.webgl = false; }
+    return diag;
+  }
+
+  function showDiag() {
+    if (location.search.replace(/^[?&]/, '').split('&').indexOf('diag') < 0) return;
+    var d = collectDiag();
+    var box = document.createElement('div');
+    box.id = 'themeDiag';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', '昼夜光带运行诊断');
+    box.style.cssText = 'position:fixed;left:12px;top:12px;z-index:2147483647;max-width:340px;padding:14px 16px;border-radius:14px;background:rgba(18,22,32,.94);color:#f2f5fa;font:13px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14)';
+    var rows = [
+      ['官方引擎', d.engine ? '已加载' : '未加载'],
+      ['View Transitions', d.vt === 'native' ? '浏览器原生' : (d.vt === 'compat' ? '兼容层已启用' : '未检测')],
+      ['WebGL', d.webgl ? '可用' : '不可用'],
+      ['减弱动态效果', d.reduce ? '开启（会拦截光带）' : '关闭'],
+      ['页面隐藏', d.hidden ? '是' : '否'],
+      ['上次光带播放', d.lastPlayed === null ? '未点击' : (d.lastPlayed ? '已播放' : '未播放')],
+      ['错误', d.lastError || '无']
+    ];
+    var html = '<strong style="font-size:14px;display:block;margin-bottom:8px">昼夜光带运行诊断</strong>';
+    for (var i = 0; i < rows.length; i++) {
+      html += '<div>' + rows[i][0] + '：<b>' + rows[i][1] + '</b></div>';
+    }
+    html += '<div style="margin-top:10px;display:flex;gap:8px">'
+      + '<button type="button" data-act="clear" style="flex:1;padding:8px 10px;border:0;border-radius:8px;background:#378ed5;color:#fff;font:inherit;cursor:pointer">清缓存并重载</button>'
+      + '<button type="button" data-act="close" style="padding:8px 10px;border:0;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;font:inherit;cursor:pointer">关闭</button>'
+      + '</div>';
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) {
+      var act = e.target.getAttribute('data-act');
+      if (act === 'close') box.remove();
+      if (act === 'clear') {
+        var jobs = [];
+        if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }));
+        if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }));
+        Promise.all(jobs).catch(function () {}).then(function () {
+          location.replace(location.pathname + '?reloaded=1');
+        });
+      }
+    });
   }
 
   function init() {
     var btn = document.getElementById('themeToggle');
     if (!btn) return;
 
+    installVtFallback();
     var theme = currentTheme();
     syncMeta(theme);
     syncButton(btn, theme);
+    showDiag();
 
     btn.addEventListener('click', function () {
       turnTheme(currentTheme() === 'dark' ? 'light' : 'dark', btn);
+      refreshDiag();
     });
 
     // Warm shaders and the lean snapshot while the pointer is idle, as the
@@ -163,7 +289,15 @@
     }
   }
 
-  App.theme = { get: currentTheme, set: applyTheme, turn: turnTheme };
+  function refreshDiag() {
+    var box = document.getElementById('themeDiag');
+    if (box) {
+      box.remove();
+      showDiag();
+    }
+  }
+
+  App.theme = { get: currentTheme, set: applyTheme, turn: turnTheme, diag: diag };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
