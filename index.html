@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="个人常用平台：AI资讯、喝水打卡、百科学习、每日灵感">
+  <meta name="description" content="个人常用平台：领域知识、词本、喝水打卡、每日灵感">
   <meta name="format-detection" content="telephone=no">
   <title>个人常用平台</title>
 
@@ -94,25 +94,17 @@
 
       <div class="content">
 
-        <!-- ============ AI 资讯 ============ -->
-        <section class="view is-active" id="view-news" data-view="news" aria-label="AI资讯">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>实时资讯</h2>
-                <p class="muted">标题、时间、关键词与一句话关键信息；关键词由标题和摘要自动提取。</p>
-              </div>
-              <div class="segmented" role="group" aria-label="资讯时间范围">
-                <button type="button" class="seg-btn is-active" data-window="24h">近 24 小时</button>
-                <button type="button" class="seg-btn" data-window="7d">近 7 天</button>
-              </div>
-            </div>
-            <div class="news-status" id="newsStatus" aria-live="polite"></div>
-            <div class="news-list" id="newsList"></div>
-            <div class="news-attribution">
-              资讯由 <a href="https://aihot.news" target="_blank" rel="noopener noreferrer">AI HOT</a> 提供 · 原文版权归各来源所有 · 点击标题可查看 AI HOT 页面
-            </div>
+        <!-- ============ 资讯：领域知识流 ============ -->
+        <section class="view is-active" id="view-news" data-view="news" aria-label="资讯">
+          <div class="kb-controls">
+            <div class="kb-vswitch" id="kbViewCtrl" role="group" aria-label="内容视图"></div>
+            <div class="kb-dswitch" id="kbDomCtrl" role="group" aria-label="领域筛选"></div>
           </div>
+          <div class="kb-search-line" id="kbSearchRow" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" id="kbSearchInput" placeholder="搜索" aria-label="搜索卡片">
+          </div>
+          <div id="kbNewsBox"></div>
         </section>
 
         <!-- ============ 喝水打卡 ============ -->
@@ -227,38 +219,17 @@
           </div>
         </section>
 
-        <!-- ============ 百科学习 ============ -->
-        <section class="view" id="view-wiki" data-view="wiki" aria-label="百科学习" hidden>
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>专业术语速览</h2>
-                <p class="muted">聚焦艺术、美术与游戏设计；每条包含简明解释与学习示例。</p>
-              </div>
-              <button type="button" class="btn btn-ghost" id="randomTermBtn">随机学一个</button>
-            </div>
-
-            <div class="wiki-toolbar">
-              <div class="search-wrap">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-                <input type="search" id="wikiSearch" placeholder="搜索术语、解释或示例" aria-label="搜索术语">
-              </div>
-              <div class="segmented" id="wikiFilters" role="group" aria-label="术语分类">
-                <button type="button" class="seg-btn is-active" data-category="全部">全部</button>
-                <button type="button" class="seg-btn" data-category="艺术">艺术</button>
-                <button type="button" class="seg-btn" data-category="美术">美术</button>
-                <button type="button" class="seg-btn" data-category="游戏设计">游戏设计</button>
-              </div>
-              <label class="check-filter">
-                <input type="checkbox" id="wikiFavOnly">
-                <span>只看收藏</span>
-              </label>
-            </div>
-
-            <div class="wiki-progress" id="wikiProgress" aria-live="polite"></div>
-            <div class="term-grid" id="termGrid"></div>
-            <div class="empty-state" id="wikiEmpty" hidden>没有匹配的术语，试试其他关键词或分类。</div>
+        <!-- ============ 词本 ============ -->
+        <section class="view" id="view-wiki" data-view="wiki" aria-label="词本" hidden>
+          <div class="kb-controls">
+            <div class="kb-vswitch" id="kbWikiCtrl" role="group" aria-label="词本视图"></div>
+            <div class="kb-dswitch" id="kbWikiDomCtrl" aria-hidden="true"></div>
           </div>
+          <div class="kb-search-line" id="kbWikiSearchRow" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input type="search" id="kbWikiSearch" placeholder="搜索" aria-label="搜索基础词条">
+          </div>
+          <div id="kbWikiBox"></div>
         </section>
 
         <!-- ============ 每日灵感 ============ -->
@@ -310,14 +281,19 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- 术语详解：单层浮层，窄屏自底部升起 -->
+  <dialog class="kb-sheet" id="kbSheet" aria-labelledby="kbSheetTitle">
+    <div class="kb-sheet-scroll" id="kbSheetBody"></div>
+  </dialog>
+
   <!-- 昼夜光带：Liquid Glass UI 官方原版 Sweep 引擎，源码见 vendor/liquid-glass/ -->
   <script src="./assets/liquid-glass-sweep.js"></script>
+  <script src="data/cards.js"></script>
   <script src="data/terms.js"></script>
   <script src="js/core.js"></script>
   <script src="js/theme.js"></script>
-  <script src="js/news.js"></script>
+  <script src="js/cards.js"></script>
   <script src="js/water.js"></script>
-  <script src="js/wiki.js"></script>
   <script src="js/ideas.js"></script>
 </body>
 </html>

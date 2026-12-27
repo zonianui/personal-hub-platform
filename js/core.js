@@ -96,9 +96,9 @@
       label: '资讯中心',
       items: [{
         id: 'news',
-        label: 'AI资讯',
+        label: '今日精选',
         short: '资讯',
-        desc: '实时动态与要点',
+        desc: '四领域每日轮换',
         icon: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v15a3 3 0 0 0 3 3"/><path d="M11.5 8.5h5M11.5 12h5M11.5 15.5h3"/>'
       }]
     },
@@ -118,9 +118,9 @@
       label: '知识学习',
       items: [{
         id: 'wiki',
-        label: '百科学习',
-        short: '百科',
-        desc: '艺术与游戏设计',
+        label: '我的词本',
+        short: '词本',
+        desc: '待学、收藏与基础词条',
         icon: '<path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 7h7M8 11h7M8 15h4"/>'
       }]
     },
