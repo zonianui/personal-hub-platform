@@ -99,7 +99,7 @@
     return c.kind === '黑话' ? '<span class="kb-mark">黑话</span>' : '';
   }
   function heroHTML(c) {
-    return '<section class="kb-hero">' +
+    return '<section class="kb-hero" data-domain="' + esc(c.domain) + '">' +
       '<div><div class="kb-title-row"><div class="kb-title-main">' + markHTML(c) +
       '<h2>' + esc(c.title) + '</h2><p class="kb-alias">' + esc(c.alias) + '</p></div>' + bookHTML(c) + '</div>' +
       '<p class="kb-lead">' + esc(c.definition) + '</p>' +
@@ -107,8 +107,8 @@
       '<div class="kb-foot">' + nodeHTML(c) + '</div></div>' +
       '<figure><img src="' + esc(c.image.file) + '" alt="' + esc(c.title) + '"></figure></section>';
   }
-  function itemHTML(c) {
-    return '<article class="kb-card">' +
+  function itemHTML(c, wide) {
+    return '<article class="kb-card' + (wide ? ' is-wide' : '') + '" data-domain="' + esc(c.domain) + '">' +
       '<div class="kb-card-body">' + markHTML(c) +
       '<div class="kb-title-row"><h3>' + esc(c.title) + '</h3>' + bookHTML(c) + '</div>' +
       '<p class="kb-card-def">' + esc(c.definition) + '</p></div>' +
@@ -179,17 +179,14 @@
       box.innerHTML = '<div class="kb-empty">' + (tab === 'saved' ? '还没有收藏' : '未找到匹配内容') + '</div>';
       return;
     }
-    if (tab === 'today' && domain === 'all') {
-      var parts = [heroHTML(list[0]), '<div class="kb-feed">'];
-      list.slice(1).forEach(function (c) { parts.push(itemHTML(c)); });
-      parts.push('</div>');
-      box.innerHTML = parts.join('');
-    } else {
-      var parts2 = ['<div class="kb-feed">'];
-      list.forEach(function (c) { parts2.push(itemHTML(c)); });
-      parts2.push('</div>');
-      box.innerHTML = parts2.join('');
-    }
+    var feed = tab === 'today' && domain === 'all' ? list.slice(1) : list;
+    var parts = tab === 'today' && domain === 'all' ? [heroHTML(list[0]), '<div class="kb-feed">'] : ['<div class="kb-feed">'];
+    feed.forEach(function (c, i) {
+      var wide = feed.length % 2 === 1 && i === feed.length - 1;
+      parts.push(itemHTML(c, wide));
+    });
+    parts.push('</div>');
+    box.innerHTML = parts.join('');
   }
 
   function renderWiki() {
