@@ -6,7 +6,6 @@
   var DATA = window.AppCards || [];
   var WIKI = window.WIKI_TERMS || [];
   var DOM = { ai: 'AI 与前沿科技', design: '设计与创意', game: '游戏与互动', travel: '风景旅游' };
-  var COL = { ai: '#0088FF', design: '#6155F5', game: '#FF8D28', travel: '#34C759' };
   var DOMS = ['ai', 'design', 'game', 'travel'];
 
   var ICON_VIEW = {
@@ -101,29 +100,21 @@
   }
   function heroHTML(c) {
     return '<section class="kb-hero">' +
-      '<figure><img src="' + esc(c.image.file) + '" alt="' + esc(c.title) + '"></figure>' +
       '<div><div class="kb-title-row"><div class="kb-title-main">' + markHTML(c) +
       '<h2>' + esc(c.title) + '</h2><p class="kb-alias">' + esc(c.alias) + '</p></div>' + bookHTML(c) + '</div>' +
       '<p class="kb-lead">' + esc(c.definition) + '</p>' +
       '<p class="kb-context">' + esc(c.context) + '</p>' +
-      '<div class="kb-foot">' + nodeHTML(c) + '</div></div></section>';
+      '<div class="kb-foot">' + nodeHTML(c) + '</div></div>' +
+      '<figure><img src="' + esc(c.image.file) + '" alt="' + esc(c.title) + '"></figure></section>';
   }
-  function itemHTML(c, layout) {
-    var img = layout.indexOf('text') < 0;
-    return '<article class="kb-item ' + layout + (img ? '' : ' is-text') + '">' +
-      (img ? '<img src="' + esc(c.image.file) + '" alt="' + esc(c.title) + '" loading="lazy">' : '') +
-      markHTML(c) +
+  function itemHTML(c) {
+    return '<article class="kb-card">' +
+      '<div class="kb-card-body">' + markHTML(c) +
       '<div class="kb-title-row"><h3>' + esc(c.title) + '</h3>' + bookHTML(c) + '</div>' +
-      (img ? '' : '<div class="kb-alias">' + esc(c.alias) + '</div>') +
-      '<p class="' + (img ? '' : 'kb-lead') + '">' + esc(c.definition) + '</p>' +
-      nodeHTML(c) + '</article>';
+      '<p class="kb-card-def">' + esc(c.definition) + '</p></div>' +
+      '<div class="kb-card-media"><img src="' + esc(c.image.file) + '" alt="' + esc(c.title) + '" loading="lazy"></div>' +
+      '<div class="kb-card-foot">' + nodeHTML(c) + '</div></article>';
   }
-  function rowHTML(c) {
-    return '<div class="kb-row"><span class="kb-sig" style="background:' + COL[c.domain] + '">' + svg(ICON_DOM[c.domain]) + '</span>' +
-      '<div class="kb-rt"><h3>' + esc(c.title) + '</h3><p>' + esc(c.definition) + '</p>' + nodeHTML(c) + '</div>' +
-      '<div class="kb-rr">' + bookHTML(c) + '</div></div>';
-  }
-  var LAYOUTS = ['span7', 'text span5', 'span6', 'text span6', 'span12', 'span7', 'text span5'];
 
   function renderControls() {
     var vkeys = view === 'news' ? ['today', 'all', 'saved'] : ['pending', 'bookmarked', 'mastered', 'base'];
@@ -190,18 +181,12 @@
     }
     if (tab === 'today' && domain === 'all') {
       var parts = [heroHTML(list[0]), '<div class="kb-feed">'];
-      list.slice(1).forEach(function (c, i) {
-        var lay = LAYOUTS[i % LAYOUTS.length];
-        parts.push(lay === 'span12' ? '<div class="kb-item span12">' + rowHTML(c) + '</div>' : itemHTML(c, lay));
-      });
+      list.slice(1).forEach(function (c) { parts.push(itemHTML(c)); });
       parts.push('</div>');
       box.innerHTML = parts.join('');
     } else {
       var parts2 = ['<div class="kb-feed">'];
-      list.forEach(function (c, i) {
-        var lay = LAYOUTS[i % LAYOUTS.length];
-        parts2.push(lay === 'span12' ? '<div class="kb-item span12">' + rowHTML(c) + '</div>' : itemHTML(c, lay));
-      });
+      list.forEach(function (c) { parts2.push(itemHTML(c)); });
       parts2.push('</div>');
       box.innerHTML = parts2.join('');
     }
