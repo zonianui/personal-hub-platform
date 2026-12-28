@@ -668,5 +668,148 @@ select { min-width: 130px; }
   .kb-hero::before, .kb-card::before, .kb-hero::after, .kb-card::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #view-news *, #view-wiki *, .kb-sheet * { animation: none !important; transition: none !important; }
+  #view-news *, #view-wiki *, #view-monthly *, .kb-sheet * { animation: none !important; transition: none !important; }
+}
+
+/* ============ 月度事务：折射玻璃卡片，样式严格限定 #view-monthly ============
+   视觉遵循 apple-design-skill 与 18 条精简约束：无阴影投影、无装饰、无框套框；
+   卡片内部低饱和领域色晕随圆角裁切，亮边环 + 发丝线构成玻璃边缘。 */
+#view-monthly {
+  --mv-glass-bg: rgba(250, 250, 252, .62);
+  --mv-sheen: rgba(255, 255, 255, .45);
+  --mv-rim-hi: rgba(255, 255, 255, .95);
+  --mv-rim-lo: rgba(255, 255, 255, .30);
+  --mv-edge: rgba(0, 0, 0, .06);
+}
+:root[data-theme="dark"] #view-monthly {
+  --mv-glass-bg: rgba(40, 48, 64, .58);
+  --mv-sheen: rgba(255, 255, 255, .05);
+  --mv-rim-hi: rgba(255, 255, 255, .30);
+  --mv-rim-lo: rgba(255, 255, 255, .04);
+  --mv-edge: rgba(0, 0, 0, .65);
+}
+#view-monthly .mv-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+#view-monthly .mv-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--fill); }
+#view-monthly .mv-seg button {
+  min-width: 44px; min-height: 38px; border: 0; border-radius: 8px; corner-shape: squircle;
+  background: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px;
+  font-size: var(--text-subhead); color: var(--secondary-label);
+}
+#view-monthly .mv-seg button[aria-selected="true"] { background: var(--surface); color: var(--label); font-weight: 600; }
+#view-monthly .mv-seg svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#view-monthly .mv-month { font-size: var(--text-headline); line-height: 1.3; font-weight: 600; color: var(--secondary-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+#view-monthly .mv-hero, #view-monthly .mv-card {
+  position: relative; border-radius: 14px; corner-shape: squircle;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  background: linear-gradient(var(--mv-sheen), transparent 32%, transparent 70%, var(--mv-sheen)) padding-box, var(--mv-glass-bg);
+  box-shadow: 0 0 0 .5px var(--mv-edge);
+}
+#view-monthly .mv-hero::before, #view-monthly .mv-card::before {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 1px;
+  border-radius: inherit; corner-shape: inherit;
+  background: linear-gradient(var(--mv-rim-hi), var(--mv-rim-lo) 30%, var(--mv-rim-lo) 70%, var(--mv-rim-hi));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+#view-monthly .mv-hero::after, #view-monthly .mv-card::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(ellipse 65% 55% at 85% 12%, var(--mv-wash, transparent), transparent 72%);
+}
+#view-monthly .mv-hero > *, #view-monthly .mv-card > * { position: relative; z-index: 1; }
+#view-monthly .mv-card[data-kind="bill"] { --mv-wash: rgba(0, 136, 255, .07); }
+#view-monthly .mv-card[data-kind="attend"] { --mv-wash: rgba(255, 141, 40, .07); }
+#view-monthly .mv-card[data-kind="once"] { --mv-wash: rgba(97, 85, 245, .07); }
+:root[data-theme="dark"] #view-monthly .mv-card[data-kind="bill"] { --mv-wash: rgba(0, 145, 255, .11); }
+:root[data-theme="dark"] #view-monthly .mv-card[data-kind="attend"] { --mv-wash: rgba(255, 159, 10, .10); }
+:root[data-theme="dark"] #view-monthly .mv-card[data-kind="once"] { --mv-wash: rgba(97, 85, 245, .11); }
+
+/* 单页主重点：本月节奏 */
+#view-monthly .mv-hero { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 22px 24px; margin-bottom: 20px; }
+#view-monthly .mv-count { font-size: 3.25rem; line-height: 1; font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+#view-monthly .mv-count small { font-size: 1.25rem; font-weight: 500; color: var(--tertiary-label); letter-spacing: 0; }
+#view-monthly .mv-bar { height: 4px; border-radius: 2px; background: var(--fill); margin-top: 14px; width: 112px; overflow: hidden; }
+#view-monthly .mv-bar > i { display: block; height: 100%; background: var(--tint); transition: width 240ms var(--ease-spring); }
+#view-monthly .mv-axis { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; padding-top: 4px; }
+#view-monthly .mv-axis::before { content: ''; position: absolute; left: 8px; right: 8px; top: 18px; height: 1px; background: var(--separator); }
+#view-monthly .mv-axis-item { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 72px; z-index: 1; }
+#view-monthly .mv-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--tertiary-label); box-sizing: border-box; }
+#view-monthly .mv-axis-item.done .mv-dot { background: var(--tint); border-color: var(--tint); }
+#view-monthly .mv-axis-item.late .mv-dot { background: var(--destructive); border-color: var(--destructive); }
+#view-monthly .mv-axis-name { font-size: var(--text-footnote); color: var(--secondary-label); white-space: nowrap; }
+#view-monthly .mv-axis-day { font-size: var(--text-caption); color: var(--tertiary-label); font-variant-numeric: tabular-nums; }
+
+/* 次级事务：尺寸按需，默认折叠 */
+#view-monthly .mv-list { display: flex; flex-direction: column; gap: 16px; }
+#view-monthly .mv-card { padding: 16px 18px; }
+#view-monthly .mv-head { display: flex; align-items: flex-start; gap: 14px; min-height: 44px; }
+#view-monthly .mv-check {
+  flex: 0 0 26px; width: 26px; height: 26px; border-radius: 9px; corner-shape: squircle;
+  border: 1px solid var(--separator); background: var(--mv-glass-bg);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  display: grid; place-items: center; padding: 0; margin-top: 2px;
+  transition: transform 180ms var(--ease-spring), background 180ms;
+}
+#view-monthly .mv-check:active { transform: scale(.88); }
+#view-monthly .mv-check svg { width: 15px; height: 15px; fill: none; stroke: var(--on-tint); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+#view-monthly .mv-check[aria-pressed="true"] { background: var(--tint-fill); border-color: var(--tint-fill); }
+#view-monthly .mv-check[aria-pressed="true"] svg { opacity: 1; }
+#view-monthly .mv-main { flex: 1; min-width: 0; }
+#view-monthly .mv-title-row { display: flex; align-items: center; gap: 10px; }
+#view-monthly .mv-h3 { font-size: var(--text-headline); line-height: var(--headline-leading); font-weight: 600; margin: 0; }
+#view-monthly .mv-when { font-size: var(--text-footnote); color: var(--secondary-label); margin-top: 2px; font-variant-numeric: tabular-nums; }
+#view-monthly .mv-flag { font-size: var(--text-caption); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+#view-monthly .mv-flag.late { background: rgba(217, 18, 40, .12); color: var(--destructive); }
+#view-monthly .mv-flag.soon { background: rgba(255, 141, 40, .14); color: var(--orange); }
+#view-monthly .mv-toggle { flex: 0 0 44px; width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; color: var(--tertiary-label); }
+#view-monthly .mv-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform 180ms var(--ease-spring); }
+#view-monthly .mv-card.open .mv-toggle svg { transform: rotate(90deg); }
+#view-monthly .mv-steps { margin: 14px 0 0 40px; padding: 0; list-style: none; display: none; }
+#view-monthly .mv-card.open .mv-steps { display: block; }
+#view-monthly .mv-step { display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid var(--separator); }
+#view-monthly .mv-step button { flex: 0 0 28px; width: 28px; height: 28px; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+#view-monthly .mv-step button span { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--tertiary-label); display: grid; place-items: center; box-sizing: border-box; }
+#view-monthly .mv-step button svg { width: 11px; height: 11px; fill: none; stroke: var(--on-tint); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+#view-monthly .mv-step.done button span { background: var(--tint-fill); border-color: var(--tint-fill); }
+#view-monthly .mv-step.done button svg { opacity: 1; }
+#view-monthly .mv-step.done .mv-step-text { color: var(--tertiary-label); text-decoration: line-through; }
+#view-monthly .mv-step-text { font-size: var(--text-subhead); }
+#view-monthly .mv-path { margin: 8px 0 0 40px; font-size: var(--text-caption); color: var(--tertiary-label); }
+
+#view-monthly .mv-empty { padding: 48px 8px; color: var(--tertiary-label); font-size: var(--text-subhead); }
+#view-monthly .mv-filter { display: flex; gap: 6px; margin-bottom: 20px; }
+#view-monthly .mv-filter button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--fill); color: var(--secondary-label); font-size: var(--text-footnote); }
+#view-monthly .mv-filter button[aria-pressed="true"] { background: var(--tint-fill); color: var(--on-tint); }
+
+#view-monthly .mv-rule { padding: 16px 18px; margin-bottom: 14px; }
+#view-monthly .mv-rule-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#view-monthly .mv-rule-head strong { font-size: var(--text-headline); }
+#view-monthly .mv-field { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: var(--text-subhead); color: var(--secondary-label); }
+#view-monthly .mv-field > span { flex: 0 0 76px; }
+#view-monthly .mv-field input, #view-monthly .mv-field textarea { flex: 1; min-width: 0; background: var(--surface); color: var(--label); border: 1px solid var(--separator); border-radius: 8px; padding: 8px 10px; font-size: var(--text-subhead); }
+#view-monthly .mv-field textarea { min-height: 96px; resize: vertical; line-height: 1.6; overflow: hidden; }
+#view-monthly .mv-primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--tint-fill); color: var(--on-tint); font-size: var(--text-subhead); font-weight: 600; }
+#view-monthly .mv-ghost { min-height: 44px; padding: 0 16px; border: 1px solid var(--separator); border-radius: 999px; background: none; color: var(--secondary-label); font-size: var(--text-subhead); }
+#view-monthly .mv-rule-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+#view-monthly .mv-note { font-size: var(--text-footnote); color: var(--tertiary-label); margin: 16px 0 0; }
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  #view-monthly .mv-hero { grid-template-columns: 1fr; gap: 20px; padding: 18px; }
+  #view-monthly .mv-axis-item { min-width: 56px; }
+  #view-monthly .mv-steps, #view-monthly .mv-path { margin-left: 0; }
+  #view-monthly .mv-seg button { padding: 0 10px; font-size: var(--text-footnote); }
+  #view-monthly .mv-controls { gap: 8px; }
+  #view-monthly .mv-month { font-size: var(--text-footnote); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #view-monthly .mv-hero, #view-monthly .mv-card { background: var(--surface); box-shadow: none; }
+  #view-monthly .mv-hero::before, #view-monthly .mv-card::before, #view-monthly .mv-hero::after, #view-monthly .mv-card::after { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #view-monthly .mv-hero, #view-monthly .mv-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+  #view-monthly .mv-hero::after, #view-monthly .mv-card::after { display: none; }
+}
+@media (prefers-contrast: more) {
+  #view-monthly .mv-hero, #view-monthly .mv-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--background); border: 1px solid var(--separator); box-shadow: none; }
+  #view-monthly .mv-hero::before, #view-monthly .mv-card::before, #view-monthly .mv-hero::after, #view-monthly .mv-card::after { display: none; }
 }

@@ -134,6 +134,17 @@
         desc: '随手记录与管理想法',
         icon: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8.9.9 1.6h5.2c.1-.7.4-1.2.9-1.6A6 6 0 0 0 12 3Z"/>'
       }]
+    },
+    {
+      id: 'monthly',
+      label: '月度事务',
+      items: [{
+        id: 'monthly',
+        label: '月度事务',
+        short: '事务',
+        desc: '报账、考勤与查漏',
+        icon: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8.5 15l2.3 2.3 4.7-5"/>'
+      }]
     }
   ];
 

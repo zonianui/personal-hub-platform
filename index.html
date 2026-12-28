@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="个人常用平台：领域知识、词本、喝水打卡、每日灵感">
+  <meta name="description" content="个人常用平台：领域知识、词本、喝水打卡、月度事务、每日灵感">
   <meta name="format-detection" content="telephone=no">
   <title>个人常用平台</title>
 
@@ -272,6 +272,15 @@
           </div>
         </section>
 
+        <!-- ============ 月度事务：报账、考勤与例行节奏 ============ -->
+        <section class="view" id="view-monthly" data-view="monthly" aria-label="月度事务" hidden>
+          <div class="mv-controls">
+            <div class="mv-seg" id="mvSeg" role="tablist" aria-label="月度事务视图"></div>
+            <div class="mv-month" id="mvMonth"></div>
+          </div>
+          <div id="mvBody"></div>
+        </section>
+
       </div>
     </main>
 
@@ -290,10 +299,12 @@
   <script src="./assets/liquid-glass-sweep.js"></script>
   <script src="data/cards.js"></script>
   <script src="data/terms.js"></script>
+  <script src="data/monthly.js"></script>
   <script src="js/core.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/water.js"></script>
   <script src="js/ideas.js"></script>
+  <script src="js/monthly.js"></script>
 </body>
 </html>
