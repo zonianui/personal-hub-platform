@@ -725,10 +725,10 @@ select { min-width: 130px; }
 :root[data-theme="dark"] #view-monthly .mv-card[data-kind="once"] { --mv-wash: rgba(97, 85, 245, .11); }
 
 /* 单页主重点：本月节奏 */
-#view-monthly .mv-hero { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 22px 24px; margin-bottom: 20px; }
+#view-monthly .mv-hero { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 22px 24px; margin-bottom: 20px; }
 #view-monthly .mv-count { font-size: 3.25rem; line-height: 1; font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 #view-monthly .mv-count small { font-size: 1.25rem; font-weight: 500; color: var(--tertiary-label); letter-spacing: 0; }
-#view-monthly .mv-bar { height: 4px; border-radius: 2px; background: var(--fill); margin-top: 14px; width: 112px; overflow: hidden; }
+#view-monthly .mv-bar { height: 6px; border-radius: 3px; background: var(--fill); margin-top: 16px; width: 100%; overflow: hidden; }
 #view-monthly .mv-bar > i { display: block; height: 100%; background: var(--tint); transition: width 240ms var(--ease-spring); }
 #view-monthly .mv-axis { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; padding-top: 4px; }
 #view-monthly .mv-axis::before { content: ''; position: absolute; left: 8px; right: 8px; top: 18px; height: 1px; background: var(--separator); }

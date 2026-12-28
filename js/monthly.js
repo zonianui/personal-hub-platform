@@ -93,9 +93,9 @@
   }
 
   function heroHTML(list) {
-    var steps = 0, done = 0;
-    list.forEach(function (i) { steps += i.steps.length; done += i.checked.length; });
-    var pct = steps ? Math.round(done / steps * 100) : 0;
+    var total = list.length;
+    var done = list.filter(function (i) { return i.steps.length > 0 && i.checked.length >= i.steps.length; }).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
     var axis = list.slice(0, 3).map(function (i) {
       var s = status(i);
       return '<div class="mv-axis-item ' + (s === 'done' ? 'done' : s === 'late' ? 'late' : '') + '">' +
@@ -103,7 +103,7 @@
         '<span class="mv-axis-day">' + esc(i.day ? (i.day === 'end' ? '月末' : i.day + ' 日') : '日期待定') + '</span></div>';
     }).join('');
     return '<section class="mv-hero">' +
-      '<div><div class="mv-count">' + done + '<small> / ' + steps + ' 步</small></div>' +
+      '<div><div class="mv-count">' + done + '<small> / ' + total + ' 件</small></div>' +
       '<div class="mv-bar"><i style="width:' + pct + '%"></i></div></div>' +
       '<div class="mv-axis">' + axis + '</div></section>';
   }
