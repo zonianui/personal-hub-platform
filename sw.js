@@ -1,7 +1,7 @@
 /* 个人常用平台 Service Worker：网络优先（更新即时生效）+ 缓存兜底（离线可用） */
 'use strict';
 
-var CACHE = 'personal-platform-v5.5';
+var CACHE = 'personal-platform-v5.7';
 var SHELL = [
   './',
   './index.html',
@@ -12,12 +12,14 @@ var SHELL = [
   './data/cards.js',
   './data/terms.js',
   './data/monthly.js',
+  './data/life-guide.js',
   './js/core.js',
   './js/theme.js',
   './js/cards.js',
   './js/water.js',
   './js/ideas.js',
   './js/monthly.js',
+  './js/life.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -89,7 +89,9 @@
 
   /* 导航配置：按功能类别分组。
      新增模块步骤：①在此 groups 中添加一项 ②在 js/ 中注册模块 ③在 index.html 添加对应 view。
-     侧边栏（宽屏）按分组展示，底部 Tab Bar（窄屏）取全部 items 平铺，均由本配置自动生成。 */
+     侧边栏（宽屏）按分组展示；底部玻璃标签栏（窄屏）取 PRIMARY_TAB_IDS 常驻四项，
+     其余模块自动归入加号展开菜单，均由本配置自动生成。 */
+  var PRIMARY_TAB_IDS = ['news', 'water', 'monthly', 'life'];
   App.navGroups = [
     {
       id: 'info',
@@ -145,6 +147,17 @@
         desc: '报账、考勤与查漏',
         icon: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8.5 15l2.3 2.3 4.7-5"/>'
       }]
+    },
+    {
+      id: 'life',
+      label: '生活参考',
+      items: [{
+        id: 'life',
+        label: '人生指南',
+        short: '指南',
+        desc: '循证建议与原始出处',
+        icon: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v17H6.5A1.5 1.5 0 0 0 5 21.5v-17Z"/><path d="M9 8h6M9 12h6"/>'
+      }]
     }
   ];
 
@@ -159,16 +172,17 @@
   function makeNavButton(item, className) {
     var btn = App.utils.el('button', className);
     btn.type = 'button';
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', 'false');
+    var isAction = btn.classList.contains('gtb-action');
+    btn.setAttribute('role', isAction ? 'menuitem' : 'tab');
+    btn.setAttribute(isAction ? 'aria-current' : 'aria-selected', 'false');
     btn.setAttribute('data-module', item.id);
     var icon = App.utils.el('span', 'nav-icon');
     icon.appendChild(App.utils.icon(item.icon));
     btn.appendChild(icon);
 
-    var isTab = className === 'tab-item';
+    var isTab = btn.classList.contains('tab-item');
     var labelText = isTab ? (item.short || item.label) : item.label;
-    var labelClass = isTab ? 'tab-label' : 'nav-label';
+    var labelClass = isTab ? 'tab-label' : (isAction ? 'gtb-action-label' : 'nav-label');
     btn.appendChild(App.utils.el('span', labelClass, labelText));
     return btn;
   }
@@ -191,15 +205,78 @@
     });
   }
 
-  // 窄屏底部 Tab Bar：平铺全部模块
+  // 窄屏玻璃标签栏：常驻四项 + 加号展开菜单（其余模块）
   function renderTabBar() {
-    var bar = document.getElementById('tabBar');
-    if (!bar) return;
-    bar.textContent = '';
-    allItems().forEach(function (item) {
-      var btn = makeNavButton(item, 'tab-item');
-      bar.appendChild(btn);
+    var tabs = document.getElementById('gtbTabs');
+    var menu = document.getElementById('gtbMenu');
+    var panel = document.getElementById('gtbPanel');
+    if (!tabs || !menu || !panel) return;
+    tabs.textContent = '';
+    menu.textContent = '';
+
+    var items = allItems();
+    var primary = [];
+    PRIMARY_TAB_IDS.forEach(function (id) {
+      items.forEach(function (item) { if (item.id === id) primary.push(item); });
     });
+    var more = items.filter(function (item) { return PRIMARY_TAB_IDS.indexOf(item.id) === -1; });
+
+    primary.forEach(function (item) {
+      tabs.appendChild(makeNavButton(item, 'tab-item gtb-tab'));
+    });
+    more.forEach(function (item) {
+      var btn = makeNavButton(item, 'gtb-action');
+      if (item.desc) btn.appendChild(App.utils.el('span', 'gtb-action-desc', item.desc));
+      menu.appendChild(btn);
+    });
+    panel.style.setProperty('--gtb-count', String(primary.length));
+    setMenuOpen(false, -1, false);
+  }
+
+  // 更新通透选中块位置；当前模块在加号菜单中时隐藏主选中块
+  function syncSelection(id) {
+    var panel = document.getElementById('gtbPanel');
+    if (!panel) return;
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('#gtbTabs .tab-item'));
+    var idx = -1;
+    tabs.forEach(function (btn, i) { if (btn.getAttribute('data-module') === id) idx = i; });
+    var empty = idx < 0;
+    panel.classList.toggle('is-empty', empty);
+    if (empty) {
+      panel.classList.remove('is-sliding');
+      return;
+    }
+    if (panel.dataset.sel !== String(idx)) {
+      panel.classList.remove('is-sliding');
+      void panel.offsetWidth;
+      panel.classList.add('is-sliding');
+      clearTimeout(panel._lensTimer);
+      panel._lensTimer = setTimeout(function () { panel.classList.remove('is-sliding'); }, 340);
+    }
+    panel.dataset.sel = String(idx);
+    panel.style.setProperty('--gtb-sel', String(idx));
+  }
+
+  var menuOpen = false;
+  function setMenuOpen(open, focusIndex, returnFocus) {
+    var cluster = document.getElementById('tabBar');
+    var menu = document.getElementById('gtbMenu');
+    var toggle = document.getElementById('gtbToggle');
+    if (!cluster || !menu || !toggle) return;
+    menuOpen = Boolean(open);
+    cluster.classList.toggle('is-open', menuOpen);
+    toggle.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+    toggle.setAttribute('aria-label', menuOpen ? '收起更多模块' : '展开更多模块');
+    var actions = Array.prototype.slice.call(menu.querySelectorAll('.gtb-action'));
+    var hadFocus = actions.indexOf(document.activeElement) !== -1;
+    menu.setAttribute('aria-hidden', menuOpen ? 'false' : 'true');
+    if ('inert' in menu) menu.inert = !menuOpen;
+    actions.forEach(function (btn) { btn.tabIndex = menuOpen ? 0 : -1; });
+    if (!menuOpen) {
+      if (returnFocus !== false && hadFocus) toggle.focus();
+    } else if (typeof focusIndex === 'number' && actions[focusIndex]) {
+      actions[focusIndex].focus();
+    }
   }
 
   App.modules = {};
@@ -209,12 +286,17 @@
     var module = App.modules[id];
     if (!module) return;
 
-    // 同步两处导航的选中态
-    document.querySelectorAll('.nav-item, .tab-item').forEach(function (btn) {
+    // 同步侧边栏、主标签栏与加号菜单三处的选中态
+    document.querySelectorAll('.nav-item, .tab-item, .gtb-action').forEach(function (btn) {
       var active = btn.getAttribute('data-module') === id;
       btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (btn.classList.contains('gtb-action')) {
+        btn.setAttribute('aria-current', active ? 'page' : 'false');
+      } else {
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
     });
+    syncSelection(id);
     document.querySelectorAll('.view').forEach(function (view) {
       var active = view.getAttribute('data-view') === id;
       view.classList.toggle('is-active', active);
@@ -256,8 +338,43 @@
   }
 
   function bindNav() {
-    document.querySelectorAll('.nav-item, .tab-item').forEach(function (btn) {
-      btn.addEventListener('click', function () { App.switchModule(btn.getAttribute('data-module')); });
+    document.querySelectorAll('.nav-item, .tab-item, .gtb-action').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isAction = btn.classList.contains('gtb-action');
+        if (isAction || menuOpen) setMenuOpen(false, -1, !isAction);
+        App.switchModule(btn.getAttribute('data-module'));
+      });
+    });
+
+    var toggle = document.getElementById('gtbToggle');
+    var menu = document.getElementById('gtbMenu');
+    var cluster = document.getElementById('tabBar');
+    if (toggle && menu) {
+      var actions = Array.prototype.slice.call(menu.querySelectorAll('.gtb-action'));
+      toggle.addEventListener('click', function () { setMenuOpen(!menuOpen); });
+      toggle.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          setMenuOpen(true, -1, false);
+          if (actions.length) actions[event.key === 'ArrowDown' ? 0 : actions.length - 1].focus();
+        } else if (event.key === 'Escape' && menuOpen) {
+          event.preventDefault(); setMenuOpen(false);
+        }
+      });
+      actions.forEach(function (btn, i) {
+        btn.addEventListener('keydown', function (event) {
+          var next = -1;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (i + 1) % actions.length;
+          else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (i + actions.length - 1) % actions.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = actions.length - 1;
+          else if (event.key === 'Escape') { event.preventDefault(); setMenuOpen(false); return; }
+          if (next >= 0) { event.preventDefault(); actions[next].focus(); }
+        });
+      });
+    }
+    document.addEventListener('pointerdown', function (event) {
+      if (menuOpen && cluster && !event.composedPath().includes(cluster)) setMenuOpen(false, -1, false);
     });
   }
 

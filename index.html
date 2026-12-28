@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="个人常用平台：领域知识、词本、喝水打卡、月度事务、每日灵感">
+  <meta name="description" content="个人常用平台：领域知识、词本、喝水打卡、月度事务、每日灵感、人生指南">
   <meta name="format-detection" content="telephone=no">
   <title>个人常用平台</title>
 
@@ -281,11 +281,35 @@
           <div id="mvBody"></div>
         </section>
 
+        <!-- ============ 人生指南：本地 786 条循证建议 ============ -->
+        <section class="view" id="view-life" data-view="life" aria-label="人生指南" hidden>
+          <div class="lg-controls">
+            <div class="lg-seg" id="lgSeg" role="tablist" aria-label="人生指南视图"></div>
+          </div>
+          <div id="lgBody"></div>
+        </section>
+
       </div>
     </main>
 
-    <!-- 底部 Tab Bar：窄屏显示，由 core.js 依据 App.navGroups 生成 -->
-    <nav class="tab-bar" id="tabBar" aria-label="主导航"></nav>
+    <!-- 底部玻璃标签栏展开菜单：窄屏显示，由 core.js 依据 App.navGroups 生成
+         视觉与交互配方参考 LeiBox glass-tab-menu（https://leibox.pantoria.cn/docs/animations/glass-tab-menu，
+         原设计 solutionb）：四项磨砂胶囊 + 通透滑动选中块 + 旋转加号 + 更多模块展开菜单。 -->
+    <div class="gtb-dock" id="gtbDock">
+      <div class="gtb-cluster" id="tabBar">
+        <div class="gtb-menu" id="gtbMenu" role="menu" aria-label="更多模块" aria-hidden="true"></div>
+        <div class="gtb-row">
+          <div class="gtb-panel" id="gtbPanel">
+            <span class="gtb-selection" aria-hidden="true"></span>
+            <span class="gtb-lens" aria-hidden="true"></span>
+            <div class="gtb-tabs" id="gtbTabs" role="tablist" aria-label="主导航"></div>
+          </div>
+          <button class="gtb-toggle" id="gtbToggle" type="button" aria-label="展开更多模块" aria-expanded="false" aria-controls="gtbMenu">
+            <span class="gtb-plus" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -293,6 +317,11 @@
   <!-- 术语详解：单层浮层，窄屏自底部升起 -->
   <dialog class="kb-sheet" id="kbSheet" aria-labelledby="kbSheetTitle">
     <div class="kb-sheet-scroll" id="kbSheetBody"></div>
+  </dialog>
+
+  <!-- 人生指南条目详情：单层浮层，窄屏自底部升起 -->
+  <dialog class="kb-sheet lg-sheet" id="lgSheet" aria-labelledby="lgSheetTitle">
+    <div class="lg-sheet-scroll" id="lgSheetBody"></div>
   </dialog>
 
   <!-- 昼夜光带：Liquid Glass UI 官方原版 Sweep 引擎，源码见 vendor/liquid-glass/ -->
@@ -306,5 +335,6 @@
   <script src="js/water.js"></script>
   <script src="js/ideas.js"></script>
   <script src="js/monthly.js"></script>
+  <script src="js/life.js"></script>
 </body>
 </html>
