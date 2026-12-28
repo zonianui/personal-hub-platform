@@ -54,16 +54,86 @@
     });
     loaded = true;
   }
-  function ensureData(done) {
+  var LOAD_TIMEOUT = 20000;
+  var retryCount = 0;
+
+  function errorHTML() {
+    return '<div class="lg-empty"><p>未能读取本地指南数据，请检查网络或缓存。</p><button type="button" class="lg-retry" data-lg-retry>重试读取</button></div>';
+  }
+  function finishOk() {
+    loading = false;
+    flush();
+  }
+  function finishFail() {
+    loading = false;
+    if (bodyEl) bodyEl.innerHTML = errorHTML();
+    queue = [];
+  }
+  // 优先读取 gzip 压缩数据（比原 JS 小约 62%，降低手机弱网失败率）；不支持流式解压或失败时回退原 JS
+  function loadPlain() {
+    var settled = false;
+    var s = document.createElement('script');
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      s.onload = s.onerror = null;
+      if (s.parentNode) s.parentNode.removeChild(s);
+      finishFail();
+    }, LOAD_TIMEOUT);
+    s.src = 'data/life-guide.js' + (retryCount ? '?r=' + retryCount : '');
+    s.onload = function () {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      if (!window.LIFE_GUIDE) { finishFail(); return; }
+      try { buildIndex(); finishOk(); }
+      catch (e) { console.error('人生指南数据解析失败', e); finishFail(); }
+    };
+    s.onerror = function () {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      if (s.parentNode) s.parentNode.removeChild(s);
+      finishFail();
+    };
+    document.head.appendChild(s);
+  }
+  function loadCompressed() {
+    if (typeof fetch !== 'function' || typeof DecompressionStream !== 'function' || typeof Blob !== 'function') {
+      loadPlain(); return;
+    }
+    var settled = false;
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (!settled && ctrl) ctrl.abort(); }, LOAD_TIMEOUT);
+    fetch('data/life-guide.json.gz' + (retryCount ? '?r=' + retryCount : ''), ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (resp) {
+        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp && resp.status));
+        return resp.arrayBuffer().then(function (buf) {
+          return new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        }).then(function (stream) {
+          return new Response(stream).text();
+        });
+      })
+      .then(function (text) {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        window.LIFE_GUIDE = JSON.parse(text);
+        buildIndex();
+        finishOk();
+      })
+      .catch(function (err) {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        console.warn('压缩指南读取失败，回退原数据', err);
+        loadPlain();
+      });
+  }
+  function ensureData(done, force) {
     if (loaded) { done(); return; }
+    if (force) retryCount++;
     queue.push(done);
     if (loading) return;
     loading = true;
-    var s = document.createElement('script');
-    s.src = 'data/life-guide.js';
-    s.onload = function () { try { buildIndex(); } catch (e) { console.error('人生指南数据解析失败', e); } loading = false; flush(); };
-    s.onerror = function () { loading = false; if (bodyEl) bodyEl.innerHTML = '<p class="lg-empty">未能读取本地指南数据，请检查缓存后重试。</p>'; queue = []; };
-    document.head.appendChild(s);
+    if (bodyEl) bodyEl.innerHTML = '<p class="lg-empty">正在读取本地指南 …</p>';
+    loadCompressed();
   }
   function flush() {
     var list = queue.slice(); queue = [];
@@ -166,7 +236,7 @@
   function render() {
     if (!root || !bodyEl) return;
     renderSeg();
-    if (!loaded) { bodyEl.innerHTML = '<p class="lg-empty">正在读取本地指南 …</p>'; return; }
+    if (!loaded) { bodyEl.innerHTML = loading ? '<p class="lg-empty">正在读取本地指南 …</p>' : errorHTML(); return; }
     bodyEl.innerHTML = state.tab === 'chapters' ? chaptersHTML() : state.tab === 'terms' ? glossaryHTML() : searchHTML();
   }
   function openDetail(id) {
@@ -202,6 +272,7 @@
         render(); window.scrollTo(0, 0); return;
       }
       if (t.closest('[data-lg-more]')) { state.limit += LIMIT; render(); return; }
+      if (t.closest('[data-lg-retry]')) { ensureData(render, true); return; }
       var sp = t.closest('[data-lg-special]');
       if (sp) {
         var v = sp.getAttribute('data-lg-special');

@@ -1017,6 +1017,13 @@ select { min-width: 130px; }
   color: var(--label); font-size: var(--text-subhead);
 }
 #view-life .lg-empty { padding: 48px 8px; color: var(--tertiary-label); text-align: center; }
+#view-life .lg-empty p { margin: 0 auto; max-width: 280px; line-height: 1.6; }
+#view-life .lg-retry {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; margin-top: 14px; padding: 0 20px;
+  border: 1px solid var(--separator); border-radius: 999px; background: var(--surface);
+  color: var(--tint-text); font-size: var(--text-subhead); font-weight: 600;
+}
 #view-life .lg-credit {
   margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--separator);
   font-size: var(--text-caption); color: var(--tertiary-label); line-height: 1.7;

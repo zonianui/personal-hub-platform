@@ -1,7 +1,7 @@
 /* 个人常用平台 Service Worker：网络优先（更新即时生效）+ 缓存兜底（离线可用） */
 'use strict';
 
-var CACHE = 'personal-platform-v5.7';
+var CACHE = 'personal-platform-v5.8';
 var SHELL = [
   './',
   './index.html',
@@ -12,7 +12,6 @@ var SHELL = [
   './data/cards.js',
   './data/terms.js',
   './data/monthly.js',
-  './data/life-guide.js',
   './js/core.js',
   './js/theme.js',
   './js/cards.js',
@@ -101,6 +100,24 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   // 跨域请求不介入，交由页面自身处理
   if (url.origin !== self.location.origin) return;
+
+  // 指南数据（含 gzip 压缩版）体积较大且更新频率低：缓存优先 + 后台更新，
+  // 避免手机弱网反复全量下载导致失败，同时不阻塞 Service Worker 安装
+  if (url.pathname.indexOf('/data/life-guide') !== -1) {
+    event.respondWith(
+      caches.match(request).then(function (cached) {
+        var network = fetch(request).then(function (response) {
+          if (response && response.ok) {
+            var copy = response.clone();
+            caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+          }
+          return response;
+        }).catch(function () { return cached || Response.error(); });
+        return cached || network;
+      })
+    );
+    return;
+  }
 
   // 同源资源：网络优先（绕过 HTTP 缓存，确保更新即时生效），成功即回填缓存；
   // 离线或失败时回退缓存，保证外壳与配图可用
